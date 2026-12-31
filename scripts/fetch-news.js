@@ -16,6 +16,22 @@ const parser = new Parser({
   }
 });
 
+function cleanSummary(raw) {
+  if (!raw) return '';
+  let s = String(raw)
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (s.length > 180) s = s.substring(0, 180) + '…';
+  return s;
+}
+
 async function main() {
   const allItems = [];
   const seenTitles = new Set();
@@ -34,11 +50,15 @@ async function main() {
         if (!title || !link) continue;
         if (seenTitles.has(title)) continue;
 
+        const rawDesc = item.contentSnippet || item.content || item.summary || item.description || '';
+        const summary = cleanSummary(rawDesc);
+
         seenTitles.add(title);
         allItems.push({
           category: feed.category,
           title: title,
-          link: link
+          link: link,
+          summary: summary
         });
         kept++;
       }
