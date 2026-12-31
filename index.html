@@ -1575,4 +1575,668 @@ function renderStations() {
   container.innerHTML = html;
 }
 function setVolume(v) { try { audio.volume = parseFloat(v); } catch (e) {} }
-function
+function setSleepTimer(min) {
+  if (sleepTimer) { clearTimeout(sleepTimer); sleepTimer = null; }
+  var m = parseInt(min, 10);
+  if (!m) return;
+  $('musicSub').textContent = '睡眠定時 ' + m + ' 分鐘';
+  sleepTimer = setTimeout(function() {
+    audio.pause();
+    $('musicSub').textContent = '睡眠定時結束 — 已暫停';
+    $('sleepSelect').value = '0';
+  }, m * 60000);
+}
+function fetchNowPlaying(track) {
+  if (!track || track.type !== 'somafm') return;
+  fetchJsonViaWorker('https://somafm.com/songs/' + track.id + '.json', function(err, json) {
+    if (err || !json) return;
+    var songs = json.songs || json;
+    if (songs && songs.length) {
+      var s = songs[0];
+      var artist = s.artist || '', title = s.title || '';
+      if (artist || title) {
+        $('musicSub').textContent = track.artist + ' · ' + (artist ? artist + ' - ' : '') + title;
+      }
+    }
+  }, 6000);
+}
+audio.onplay = function() {
+  $('playBtn').className = 'music-btn primary playing';
+  $('musicSub').textContent = playlist[currentTrack].artist + ' · 播放中';
+  clearInterval(nowPlayingTimer);
+  if (playlist[currentTrack].type === 'somafm') {
+    fetchNowPlaying(playlist[currentTrack]);
+    nowPlayingTimer = setInterval(function() { fetchNowPlaying(playlist[currentTrack]); }, 45000);
+  }
+};
+audio.onpause = function() {
+  $('playBtn').className = 'music-btn primary';
+  $('musicSub').textContent = playlist[currentTrack].artist + ' · 已暫停';
+  clearInterval(nowPlayingTimer); nowPlayingTimer = null;
+};
+audio.onended = function() { musicNext(); tryPlay(); };
+audio.onerror = function() {
+  var e = audio.error, msg = 'unknown';
+  if (e) {
+    if (e.code === 1) msg = 'ABORTED';
+    else if (e.code === 2) msg = 'NETWORK';
+    else if (e.code === 3) msg = 'DECODE';
+    else if (e.code === 4) msg = 'SRC_NOT_SUPPORTED';
+  }
+  $('musicSub').textContent = '無法播放 — ' + msg + '（可試其他電台）';
+};
+
+/* ---------- Weather + 3-day forecast modal ---------- */
+var WEATHER_CACHE_KEY = 'ipad_weather_cache_v1';
+var lastWeatherData = null;
+
+function weatherCodeToIcon(code) {
+  if (code === 0) return '☀️';
+  if (code <= 3) return '⛅';
+  if (code === 45 || code === 48) return '🌫️';
+  if (code >= 51 && code <= 57) return '🌦️';
+  if (code >= 61 && code <= 67) return '🌧️';
+  if (code >= 71 && code <= 77) return '🌨️';
+  if (code >= 80 && code <= 82) return '🌧️';
+  if (code >= 95) return '⛈️';
+  return '🌤️';
+}
+function weatherCodeToText(code) {
+  if (code === 0) return '晴朗';
+  if (code <= 2) return '大致天晴';
+  if (code === 3) return '多雲';
+  if (code === 45 || code === 48) return '有霧';
+  if (code >= 51 && code <= 57) return '毛毛雨';
+  if (code >= 61 && code <= 67) return '有雨';
+  if (code >= 71 && code <= 77) return '有雪';
+  if (code >= 80 && code <= 82) return '陣雨';
+  if (code >= 95) return '雷暴';
+  return '多雲';
+}
+function saveWeatherCache(data) {
+  try { localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: data })); } catch (e) {}
+}
+function loadWeatherCache() {
+  try { var s = localStorage.getItem(WEATHER_CACHE_KEY); return s ? JSON.parse(s).data : null; }
+  catch (e) { return null; }
+}
+function applyWeatherData(json) {
+  if (!json) return;
+  lastWeatherData = json;
+  var cur = json.current || json.current_weather;
+  if (!cur) return;
+  var temp = (cur.temperature_2m !== undefined) ? cur.temperature_2m : cur.temperature;
+  var code = (cur.weather_code !== undefined) ? cur.weather_code : cur.weathercode;
+  $('weatherIcon').textContent = weatherCodeToIcon(code);
+  $('weatherTemp').textContent = Math.round(temp) + '°C';
+  $('weatherCity').textContent = CONFIG.weather.city;
+
+  var parts = [];
+  if (cur.relative_humidity_2m !== undefined) parts.push('濕 ' + Math.round(cur.relative_humidity_2m) + '%');
+  if (cur.wind_speed_10m !== undefined) parts.push('風 ' + Math.round(cur.wind_speed_10m) + 'km/h');
+  if (json.daily && json.daily.precipitation_probability_max && json.daily.precipitation_probability_max.length > 1) {
+    var tomRain = json.daily.precipitation_probability_max[1];
+    if (tomRain !== null && tomRain !== undefined) parts.push('明雨 ' + Math.round(tomRain) + '%');
+  }
+  $('weatherDetail').textContent = parts.join(' · ');
+  if ($('weatherModal').className.indexOf('open') !== -1) renderWeatherForecast();
+}
+function fetchWeather() {
+  var w = CONFIG.weather;
+  var target = 'https://api.open-meteo.com/v1/forecast?latitude=' + w.lat +
+    '&longitude=' + w.lon +
+    '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m' +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+    '&timezone=auto&forecast_days=4';
+  fetchJsonViaWorker(target, function(err, json) {
+    if (err || !json) return;
+    applyWeatherData(json);
+    saveWeatherCache(json);
+  }, CONFIG.weatherTimeoutMs);
+}
+function renderWeatherForecast() {
+  var box = $('weatherForecastContent');
+  if (!lastWeatherData || !lastWeatherData.daily) {
+    box.innerHTML = '<div class="modal-empty">暫無天氣資料</div>';
+    return;
+  }
+  var daily = lastWeatherData.daily;
+  var cur = lastWeatherData.current || lastWeatherData.current_weather || {};
+  var days = ['日','一','二','三','四','五','六'];
+  var html = '';
+  var curParts = [];
+  if (cur.temperature_2m !== undefined) curParts.push('現在 ' + Math.round(cur.temperature_2m) + '°C');
+  if (cur.apparent_temperature !== undefined) curParts.push('體感 ' + Math.round(cur.apparent_temperature) + '°');
+  if (cur.relative_humidity_2m !== undefined) curParts.push('濕度 ' + Math.round(cur.relative_humidity_2m) + '%');
+  if (cur.wind_speed_10m !== undefined) curParts.push('風速 ' + Math.round(cur.wind_speed_10m) + ' km/h');
+  html += '<div style="margin-bottom:10px;color:#8bb8f8;font-size:0.92em;">' + curParts.join(' · ') + '</div>';
+
+  var labels = ['今日', '明日', '後日', '大後日'];
+  var count = Math.min(daily.time ? daily.time.length : 0, 4);
+  for (var i = 0; i < count; i++) {
+    var dateStr = daily.time[i] || '';
+    var parts = dateStr.split('-');
+    var label = labels[i] || '';
+    if (i >= 1 && parts.length === 3) {
+      var dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+      var m = parseInt(parts[1], 10), d = parseInt(parts[2], 10);
+      label = label + ' (' + m + '/' + d + ' 週' + days[dt.getDay()] + ')';
+    }
+    var code = daily.weather_code ? daily.weather_code[i] : 0;
+    var tmax = daily.temperature_2m_max ? daily.temperature_2m_max[i] : null;
+    var tmin = daily.temperature_2m_min ? daily.temperature_2m_min[i] : null;
+    var rain = daily.precipitation_probability_max ? daily.precipitation_probability_max[i] : null;
+    html += '<div class="forecast-row">' +
+      '<div class="forecast-day">' + esc(label) + '</div>' +
+      '<div class="forecast-icon">' + weatherCodeToIcon(code) + '</div>' +
+      '<div class="forecast-desc">' + weatherCodeToText(code) + '</div>' +
+      '<div class="forecast-temp">' +
+        (tmin !== null ? Math.round(tmin) : '--') + '–' + (tmax !== null ? Math.round(tmax) : '--') + '°' +
+      '</div>' +
+      '<div class="forecast-rain">' + (rain !== null && rain !== undefined ? '雨 ' + Math.round(rain) + '%' : '') + '</div>' +
+      '</div>';
+  }
+  box.innerHTML = html || '<div class="modal-empty">暫無預報資料</div>';
+}
+function openWeatherModal() {
+  $('weatherModal').className = 'modal open';
+  renderWeatherForecast();
+}
+function closeWeatherModal() { $('weatherModal').className = 'modal'; }
+
+function fetchHkoWarning() {
+  var target = 'https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=tc';
+  fetchJsonViaWorker(target, function(err, json) {
+    var badge = $('hkoBadge');
+    if (err || !json) { badge.className = 'hko-badge'; return; }
+    var names = [];
+    for (var k in json) {
+      if (!json.hasOwnProperty(k)) continue;
+      var item = json[k];
+      if (item && item.name && item.actionCode !== 'CANCEL') names.push(item.name);
+    }
+    if (names.length) {
+      badge.textContent = '⚠️ ' + names.join(' / ');
+      badge.className = 'hko-badge show';
+    } else badge.className = 'hko-badge';
+  }, 8000);
+}
+
+/* ---------- News ---------- */
+var newsDone = false;
+var NEWS_CACHE_KEY = 'ipad_news_json_cache_v4';
+var flatNewsItems = [];
+
+function loadNewsCache() {
+  try { var s = localStorage.getItem(NEWS_CACHE_KEY); return s ? JSON.parse(s) : null; }
+  catch (e) { return null; }
+}
+function saveNewsCache(items, updatedAt) {
+  try { localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify({ ts: Date.now(), updatedAt: updatedAt || '', items: items })); } catch (e) {}
+}
+function fetchNews() {
+  newsDone = false;
+  var urls = ['./news.json', './docs/news.json'];
+  var idx = 0;
+  function finish() { $('newsRefreshBtn').className = 'mini-btn'; }
+  function tryNext() {
+    if (idx >= urls.length) {
+      $('newsList').innerHTML = '<div class="news-col"><div class="news-empty">未能獲取新聞 — 請確認 GitHub Actions 已生成 news.json</div></div>';
+      finish(); newsDone = true; checkAllDone(); return;
+    }
+    var url = urls[idx] + '?t=' + Date.now();
+    idx++;
+    xhrGet(url, function(err, data) {
+      if (err || !data) { tryNext(); return; }
+      try {
+        var json = JSON.parse(data);
+        var items = json.items || [];
+        if (!items.length) { tryNext(); return; }
+        renderNewsFromJson(items);
+        saveNewsCache(items, json.updatedAt);
+        $('newsCacheTag').className = 'meta-tag';
+        updateNewsTimestamp(json.updatedAt);
+        finish(); newsDone = true; checkAllDone();
+      } catch (e) { tryNext(); }
+    }, 8000);
+  }
+  tryNext();
+}
+function updateNewsTimestamp(isoStr) {
+  var tag = $('newsUpdatedTag');
+  if (!isoStr) { tag.className = 'meta-tag info'; return; }
+  var d = new Date(isoStr);
+  if (isNaN(d.getTime())) { tag.className = 'meta-tag info'; return; }
+  tag.textContent = '更新於 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  tag.className = 'meta-tag info show';
+}
+function renderNewsFromJson(items) {
+  if (!items || !items.length) {
+    $('newsList').innerHTML = '<div class="news-col"><div class="news-empty">暫無新聞</div></div>'; return;
+  }
+  flatNewsItems = items;
+  var groups = [], seen = {};
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i], cat = it.category || '新聞';
+    if (!seen[cat]) { seen[cat] = { name: cat, cls: categoryToClass(cat), items: [] }; groups.push(seen[cat]); }
+    seen[cat].items.push({ idx: i, title: it.title, link: it.link });
+  }
+  var half = Math.ceil(groups.length / 2);
+  var left = groups.slice(0, half), right = groups.slice(half);
+  function renderCol(gs) {
+    var h = '';
+    for (var i = 0; i < gs.length; i++) {
+      var g = gs[i];
+      for (var j = 0; j < g.items.length; j++) {
+        h += '<div class="news-item">' +
+          '<span class="news-cat cat-' + g.cls + '">' + g.name + '</span>' +
+          '<a href="javascript:void(0)" onclick="openNewsModal(' + g.items[j].idx + '); return false;">' + esc(g.items[j].title) + '</a></div>';
+      }
+    }
+    return h;
+  }
+  $('newsList').innerHTML = '<div class="news-col">' + renderCol(left) + '</div><div class="news-col">' + renderCol(right) + '</div>';
+}
+function categoryToClass(cat) {
+  if (cat.indexOf('港聞') !== -1) return 'news';
+  if (cat.indexOf('財經') !== -1) return 'finance';
+  if (cat.indexOf('地產') !== -1) return 'finance';
+  if (cat.indexOf('國際') !== -1) return 'world';
+  if (cat.indexOf('政府') !== -1) return 'gov';
+  if (cat.indexOf('娛樂') !== -1) return 'ent';
+  if (cat.indexOf('體育') !== -1) return 'sports';
+  return 'news';
+}
+function openNewsModal(idx) {
+  var it = flatNewsItems[idx];
+  if (!it) return;
+  $('newsModalTitle').textContent = it.title || '新聞摘要';
+  $('newsModalMeta').textContent = (it.category || '新聞') + ' · 摘要預覽';
+  var sum = it.summary || '';
+  $('newsModalSummary').textContent = sum ? sum : '（此新聞沒有提供摘要，請點擊「開啟原文」閱讀全文）';
+  $('newsModalLink').href = it.link || '#';
+  $('newsModal').className = 'modal open';
+}
+function closeNewsModal() { $('newsModal').className = 'modal'; }
+function refreshNews() {
+  var btn = $('newsRefreshBtn');
+  if (btn.className.indexOf('loading') !== -1) return;
+  btn.className = 'mini-btn loading';
+  fetchNews();
+}
+
+/* ---------- Currency Snapshot ---------- */
+var currencyDefs = [
+  { ticker: 'HKD=X',     label: 'USD/HKD (HKD=X)' },
+  { ticker: 'USDHKD=X',  label: 'USDHKD' },
+  { ticker: 'JPYHKD=X',  label: 'JPY/HKD' },
+  { ticker: 'CNYHKD=X',  label: 'CNY/HKD' },
+  { ticker: 'EURHKD=X',  label: 'EUR/HKD' }
+];
+var CURRENCY_CACHE_KEY = 'ipad_currency_cache_v1';
+var currencyData = {};
+
+function loadCurrencyCache() {
+  try {
+    var s = localStorage.getItem(CURRENCY_CACHE_KEY);
+    if (!s) return null;
+    var c = JSON.parse(s);
+    if (!c || !c.data) return null;
+    currencyData = c.data;
+    return c;
+  } catch (e) { return null; }
+}
+function saveCurrencyCache() {
+  try { localStorage.setItem(CURRENCY_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: currencyData })); } catch (e) {}
+}
+function fetchCurrencyRates() {
+  var pending = currencyDefs.length;
+  if (!pending) return;
+  for (var i = 0; i < currencyDefs.length; i++) {
+    (function(def) {
+      var url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(def.ticker) + '?interval=1d&range=1d';
+      fetchJsonViaWorker(url, function(err, json) {
+        if (!err && json && json.chart && json.chart.result && json.chart.result[0]) {
+          var meta = json.chart.result[0].meta;
+          var price = meta.regularMarketPrice;
+          var prev = meta.chartPreviousClose || meta.previousClose;
+          if (price !== undefined && prev !== undefined && prev !== 0) {
+            currencyData[def.ticker] = {
+              price: price,
+              pct: ((price - prev) / prev) * 100
+            };
+          }
+        }
+        pending--;
+        if (pending === 0) {
+          saveCurrencyCache();
+          renderCurrency();
+          var tag = $('fxUpdatedTag');
+          tag.textContent = '更新於 ' + nowTimeStr();
+          tag.className = 'meta-tag info show';
+        }
+      }, CONFIG.currencyTimeoutMs);
+    })(currencyDefs[i]);
+  }
+}
+function renderCurrency() {
+  var container = $('currencyList');
+  var html = '';
+  for (var i = 0; i < currencyDefs.length; i++) {
+    var def = currencyDefs[i];
+    var d = currencyData[def.ticker];
+    var priceStr = '--', changeStr = 'N/A', cls = 'currency-change na';
+    if (d && d.price !== undefined) {
+      priceStr = formatFx(d.price);
+      var pct = d.pct;
+      if (pct > 0) { cls = 'currency-change up'; changeStr = '↑' + Math.abs(pct).toFixed(2) + '%'; }
+      else if (pct < 0) { cls = 'currency-change down'; changeStr = '↓' + Math.abs(pct).toFixed(2) + '%'; }
+      else { cls = 'currency-change flat'; changeStr = '0.00%'; }
+    }
+    html += '<div class="currency-item">' +
+      '<span class="currency-name">' + esc(def.label) + '</span>' +
+      '<span class="currency-price">' + priceStr + '</span>' +
+      '<span class="' + cls + '">' + changeStr + '</span></div>';
+  }
+  container.innerHTML = html;
+}
+
+/* ---------- Stocks ---------- */
+var stockSections = [
+  { title: '主要指數', marketType: 'mix', items: [
+    { code: 'usNDX', name: '納指' }, { code: 'usDJI', name: '道指' },
+    { code: 'hf_N225', name: '日經', yahoo: '%5EN225' },
+    { code: 'sh000001', name: '上證' }, { code: 'hkHSI', name: '恆指' }
+  ]},
+  { title: '商品與匯率', marketType: 'mix', items: [
+    { code: 'hf_DX', name: 'USD Index', yahoo: 'DX-Y.NYB' },
+    { code: 'hf_CL', name: 'WTI' },
+    { code: 'usVIX', name: 'VIX', yahoo: '%5EVIX' }
+  ]},
+  { title: '美股與加密', marketType: 'us', items: [
+    { code: 'usGOOG', name: 'Google' }, { code: 'usSPCX', name: 'SpaceX' },
+    { code: 'usMU', name: 'MU' }, { code: 'usTSM', name: 'TSM' },
+    { code: 'usMP', name: 'MP' }, { code: 'usMCD', name: 'MCD' },
+    { code: 'usPM', name: 'PM' }, { code: 'usINTC', name: 'INTC' },
+    { code: 'usIBB', name: 'IBB' }, { code: 'btcusd', name: 'Bitcoin', yahoo: 'BTC-USD' }
+  ]},
+  { title: '港股', marketType: 'hk', items: [
+    { code: 'hk00700', name: '騰訊 700' }, { code: 'hk00388', name: '港交所 388' },
+    { code: 'hk03750', name: '寧德 3750' }, { code: 'hk03690', name: '美團 3690' },
+    { code: 'hk00981', name: '中芯 981' }, { code: 'hk01548', name: '金斯瑞 1548' },
+    { code: 'hk03081', name: '價值黃金 3081' }
+  ]}
+];
+var STOCK_CACHE_KEY = 'ipad_stocks_cache_v3';
+var stocksDone = false;
+var yahooCache = {};
+
+function allStockCodes() {
+  var out = [];
+  for (var i = 0; i < stockSections.length; i++)
+    for (var j = 0; j < stockSections[i].items.length; j++) out.push(stockSections[i].items[j].code);
+  return out;
+}
+function loadStockCache() {
+  try {
+    var s = localStorage.getItem(STOCK_CACHE_KEY);
+    if (!s) return null;
+    var c = JSON.parse(s);
+    if (!c || !c.raw) return null;
+    for (var code in c.raw) if (c.raw.hasOwnProperty(code)) window['v_' + code] = c.raw[code];
+    if (c.yahoo) yahooCache = c.yahoo;
+    return c;
+  } catch (e) { return null; }
+}
+function saveStockCache() {
+  var raw = {}, codes = allStockCodes(), count = 0;
+  for (var i = 0; i < codes.length; i++) {
+    var k = 'v_' + codes[i];
+    if (window[k]) { raw[codes[i]] = window[k]; count++; }
+  }
+  if (!count) return;
+  try { localStorage.setItem(STOCK_CACHE_KEY, JSON.stringify({ ts: Date.now(), raw: raw, yahoo: yahooCache })); } catch (e) {}
+}
+function fetchStocks() {
+  stocksDone = false;
+  var codes = allStockCodes();
+  var loaded = false;
+  var s = document.createElement('script');
+  s.charset = 'gbk';
+  s.src = 'https://qt.gtimg.cn/q=' + codes.join(',');
+  s.onload = s.onerror = function() {
+    if (loaded) return; loaded = true;
+    saveStockCache(); renderStocks(); updateStockTimestamp(); fetchYahooFallback();
+  };
+  document.head.appendChild(s);
+  setTimeout(function() {
+    if (loaded) return; loaded = true;
+    renderStocks(); updateStockTimestamp(); fetchYahooFallback();
+  }, CONFIG.stockTimeoutMs);
+}
+function fetchYahooFallback() {
+  var pending = 0, targets = [];
+  for (var s = 0; s < stockSections.length; s++) {
+    var items = stockSections[s].items;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (!it.yahoo) continue;
+      var raw = window['v_' + it.code], hasGood = false;
+      if (raw && typeof raw === 'string') {
+        var parts = raw.split('~');
+        if (parts.length > 32 && !isNaN(parseFloat(parts[3]))) hasGood = true;
+      }
+      if (!hasGood) targets.push(it);
+    }
+  }
+  if (!targets.length) { stocksDone = true; checkAllDone(); return; }
+  pending = targets.length;
+  for (var t = 0; t < targets.length; t++) {
+    (function(item) {
+      var url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + item.yahoo + '?interval=1d&range=1d';
+      fetchJsonViaWorker(url, function(err, json) {
+        if (!err && json && json.chart && json.chart.result && json.chart.result[0]) {
+          var meta = json.chart.result[0].meta;
+          var price = meta.regularMarketPrice;
+          var prev = meta.chartPreviousClose || meta.previousClose;
+          if (price !== undefined && prev !== undefined && prev !== 0) {
+            yahooCache[item.code] = { price: price, pct: ((price - prev) / prev) * 100 };
+          }
+        }
+        pending--;
+        if (pending === 0) { saveStockCache(); renderStocks(); stocksDone = true; checkAllDone(); }
+      }, 8000);
+    })(targets[t]);
+  }
+}
+function updateStockTimestamp() {
+  var tag = $('stockUpdatedTag');
+  tag.textContent = '更新於 ' + nowTimeStr();
+  tag.className = 'meta-tag info show';
+}
+
+function formatCountdown(ms) {
+  if (ms < 0) ms = 0;
+  var totalSec = Math.floor(ms / 1000);
+  var h = Math.floor(totalSec / 3600);
+  var m = Math.floor((totalSec % 3600) / 60);
+  var s = totalSec % 60;
+  return (h > 0 ? h + ':' : '') + pad2(m) + ':' + pad2(s);
+}
+function computeMarketStatus(market) {
+  var now = new Date();
+  var utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+  if (market === 'hk') {
+    var hkMs = utcMs + 8 * 3600000;
+    var hk = new Date(hkMs);
+    var dow = hk.getUTCDay();
+    var hh = hk.getUTCHours(), mm = hk.getUTCMinutes(), ss = hk.getUTCSeconds();
+    var cur = hh * 3600 + mm * 60 + ss;
+    var open1 = 9 * 3600 + 30 * 60;
+    var close1 = 12 * 3600;
+    var open2 = 13 * 3600;
+    var close2 = 16 * 3600;
+    if (dow === 0 || dow === 6) {
+      var daysToMon = (dow === 0) ? 1 : 2;
+      var target = hkMs - cur * 1000 + daysToMon * 86400000 + open1 * 1000;
+      return { open: false, text: '休市 · 距開市 ' + formatCountdown(target - hkMs) };
+    }
+    if (cur < open1) return { open: false, text: '休市 · 距開市 ' + formatCountdown(open1 * 1000 - cur * 1000) };
+    if (cur >= open1 && cur < close1) return { open: true, text: '開市中 · 距午休 ' + formatCountdown(close1 * 1000 - cur * 1000) };
+    if (cur >= close1 && cur < open2) return { open: false, text: '午休 · 距開市 ' + formatCountdown(open2 * 1000 - cur * 1000) };
+    if (cur >= open2 && cur < close2) return { open: true, text: '開市中 · 距收市 ' + formatCountdown(close2 * 1000 - cur * 1000) };
+    var nextDays = (dow === 5) ? 3 : 1;
+    var nextOpen = hkMs - cur * 1000 + nextDays * 86400000 + open1 * 1000;
+    return { open: false, text: '休市 · 距開市 ' + formatCountdown(nextOpen - hkMs) };
+  }
+  if (market === 'us') {
+    var off = getUSOffsetHours(now);
+    var etMs = utcMs + off * 3600000;
+    var et = new Date(etMs);
+    var dowU = et.getUTCDay();
+    var hhU = et.getUTCHours(), mmU = et.getUTCMinutes(), ssU = et.getUTCSeconds();
+    var curU = hhU * 3600 + mmU * 60 + ssU;
+    var openU = 9 * 3600 + 30 * 60;
+    var closeU = 16 * 3600;
+    if (dowU === 0 || dowU === 6) {
+      var daysToMonU = (dowU === 0) ? 1 : 2;
+      var targetU = etMs - curU * 1000 + daysToMonU * 86400000 + openU * 1000;
+      return { open: false, text: '休市 · 距開市 ' + formatCountdown(targetU - etMs) };
+    }
+    if (curU < openU) return { open: false, text: '休市 · 距開市 ' + formatCountdown(openU * 1000 - curU * 1000) };
+    if (curU >= openU && curU < closeU) return { open: true, text: '開市中 · 距收市 ' + formatCountdown(closeU * 1000 - curU * 1000) };
+    var nextDaysU = (dowU === 5) ? 3 : 1;
+    var nextOpenU = etMs - curU * 1000 + nextDaysU * 86400000 + openU * 1000;
+    return { open: false, text: '休市 · 距開市 ' + formatCountdown(nextOpenU - etMs) };
+  }
+  return { open: false, text: '' };
+}
+function updateMarketCountdowns() {
+  var hkEl = $('mkStatusHk');
+  if (hkEl) {
+    var hk = computeMarketStatus('hk');
+    hkEl.textContent = hk.text;
+    hkEl.className = 'market-status ' + (hk.open ? 'open' : 'closed');
+  }
+  var usEl = $('mkStatusUs');
+  if (usEl) {
+    var us = computeMarketStatus('us');
+    usEl.textContent = us.text;
+    usEl.className = 'market-status ' + (us.open ? 'open' : 'closed');
+  }
+}
+
+function renderStocks() {
+  var container = $('stockList'), html = '';
+  for (var s = 0; s < stockSections.length; s++) {
+    var sec = stockSections[s];
+    html += '<div class="stock-section"><div class="stock-section-title">' + sec.title;
+    if (sec.marketType === 'hk') {
+      html += '<span class="market-status closed" id="mkStatusHk">計算中...</span>';
+    } else if (sec.marketType === 'us') {
+      html += '<span class="market-status closed" id="mkStatusUs">計算中...</span>';
+    }
+    html += '</div><div class="stock-grid">';
+    for (var i = 0; i < sec.items.length; i++) {
+      var item = sec.items[i];
+      var raw = window['v_' + item.code];
+      var priceStr = '--', display = 'N/A', cls = 'stock-change na';
+      if (raw && typeof raw === 'string') {
+        var parts = raw.split('~');
+        if (parts.length > 32) {
+          var pNum = parseFloat(parts[3]);
+          if (!isNaN(pNum)) priceStr = formatNum(pNum);
+          var pctNum = parseFloat(parts[32]);
+          if (!isNaN(pctNum)) {
+            if (pctNum > 0) { cls = 'stock-change up'; display = '↑' + Math.abs(pctNum).toFixed(2) + '%'; }
+            else if (pctNum < 0) { cls = 'stock-change down'; display = '↓' + Math.abs(pctNum).toFixed(2) + '%'; }
+            else { cls = 'stock-change flat'; display = '0.00%'; }
+          }
+        }
+      }
+      if (cls === 'stock-change na' && yahooCache[item.code]) {
+        var y = yahooCache[item.code];
+        priceStr = formatNum(y.price);
+        if (y.pct > 0) { cls = 'stock-change up'; display = '↑' + Math.abs(y.pct).toFixed(2) + '%'; }
+        else if (y.pct < 0) { cls = 'stock-change down'; display = '↓' + Math.abs(y.pct).toFixed(2) + '%'; }
+        else { cls = 'stock-change flat'; display = '0.00%'; }
+      }
+      if (item.code === 'usSPCX' && cls === 'stock-change na') display = '未上市';
+      html += '<div class="stock-item">' +
+        '<span class="stock-name">' + item.name + '</span>' +
+        '<span class="stock-price">' + priceStr + '</span>' +
+        '<span class="' + cls + '">' + display + '</span></div>';
+    }
+    html += '</div></div>';
+  }
+  container.innerHTML = html;
+  updateMarketCountdowns();
+}
+
+/* ---------- Refresh Coordination ---------- */
+var nextRefreshAt = Date.now() + CONFIG.refreshMinutes * 60 * 1000;
+function checkAllDone() {
+  if (stocksDone && newsDone) {
+    $('refreshBtn').className = 'refresh-btn';
+    $('statusLeft').textContent = '上次更新 ' + nowTimeStr();
+  }
+}
+function updateCountdown() {
+  var rem = Math.max(0, nextRefreshAt - Date.now());
+  var min = Math.floor(rem / 60000);
+  var sec = Math.floor((rem % 60000) / 1000);
+  $('statusRight').textContent = '下次更新 ' + pad2(min) + ':' + pad2(sec);
+}
+function refreshAll() {
+  $('refreshBtn').className = 'refresh-btn loading';
+  $('statusLeft').textContent = '更新中...';
+  fetchNews();
+  fetchStocks();
+  fetchWeather();
+  fetchHkoWarning();
+  fetchCurrencyRates();
+  fetchGoogleCalendar();
+  renderCalendar();
+  nextRefreshAt = Date.now() + CONFIG.refreshMinutes * 60 * 1000;
+}
+
+/* ---------- Boot ---------- */
+setInterval(updateCountdown, 1000);
+setInterval(refreshAll, CONFIG.refreshMinutes * 60 * 1000);
+updateClock();
+loadReminders();
+renderStations();
+loadTrack(0);
+updateCountdown();
+renderCalendar();
+
+var hasCache = false;
+var nc = loadNewsCache();
+if (nc && nc.items && nc.items.length) {
+  renderNewsFromJson(nc.items);
+  updateNewsTimestamp(nc.updatedAt);
+  hasCache = true;
+}
+var sc = loadStockCache();
+if (sc) { renderStocks(); hasCache = true; }
+var wc = loadWeatherCache();
+if (wc) { applyWeatherData(wc); }
+var cc = loadCurrencyCache();
+if (cc) {
+  renderCurrency();
+  if (cc.ts) {
+    var fxTag = $('fxUpdatedTag');
+    var dcc = new Date(cc.ts);
+    fxTag.textContent = '更新於 ' + pad2(dcc.getHours()) + ':' + pad2(dcc.getMinutes());
+    fxTag.className = 'meta-tag info show';
+  }
+}
+if (hasCache) {
+  $('newsCacheTag').className = 'meta-tag show';
+  $('stockCacheTag').className = 'meta-tag show';
+  $('statusLeft').textContent = '顯示快取 · 更新中...';
+}
+refreshAll();
+</script>
+</body>
+</html>
