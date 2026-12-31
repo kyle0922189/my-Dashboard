@@ -60,6 +60,7 @@ async function main() {
 
   fs.writeFileSync(outPath, JSON.stringify(output, null, 2));
   console.log(`Wrote ${allItems.length} items to ${outPath}`);
+  process.exit(0);   
 }
 
 main().catch(err => {
