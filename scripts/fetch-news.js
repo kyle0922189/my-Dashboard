@@ -6,16 +6,13 @@ const feeds = [
   { category: '港聞',     url: 'https://rthk.hk/rthk/news/rss/c_expressnews_clocal.xml' },
   { category: '財經',     url: 'https://rthk.hk/rthk/news/rss/c_expressnews_cfinance.xml' },
   { category: '國際',     url: 'https://rthk.hk/rthk/news/rss/c_expressnews_cinternational.xml' },
-
+  { category: '政府公報', url: 'https://www.info.gov.hk/gia/rss/general_zh.xml' }
 ];
 
 const parser = new Parser({
   timeout: 15000,
   headers: {
-    'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-    'Accept': 'application/rss+xml, application/xml, text/xml, */*',
-    'Accept-Language': 'zh-HK,zh;q=0.9,en;q=0.8',
-    'Referer': 'https://www.hket.com/'
+    'User-Agent': 'Mozilla/5.0 (compatible; NewsFetcher/1.0)'
   }
 });
 
@@ -29,11 +26,13 @@ async function main() {
       const parsed = await parser.parseURL(feed.url);
       const items = parsed.items || [];
 
-      for (const item of items.slice(0, 5)) { // 每個分類最多取 5 條
+      let kept = 0;
+      for (const item of items) {
+        if (kept >= 4) break;
         const title = (item.title || '').trim();
         const link = (item.link || '').trim();
         if (!title || !link) continue;
-        if (seenTitles.has(title)) continue; // 簡單去重
+        if (seenTitles.has(title)) continue;
 
         seenTitles.add(title);
         allItems.push({
@@ -41,14 +40,14 @@ async function main() {
           title: title,
           link: link
         });
+        kept++;
       }
-      console.log(`  → ${items.length} items, kept ${Math.min(items.length, 5)}`);
+      console.log(`  → ${items.length} items, kept ${kept}`);
     } catch (err) {
       console.error(`  → Failed for ${feed.category}: ${err.message}`);
     }
   }
 
-  // 輸出到 docs/news.json（與 GitHub Pages 的發布目錄保持一致）
   const outDir = path.join(__dirname, '..', 'docs');
   fs.mkdirSync(outDir, { recursive: true });
   const outPath = path.join(outDir, 'news.json');
@@ -60,10 +59,11 @@ async function main() {
 
   fs.writeFileSync(outPath, JSON.stringify(output, null, 2));
   console.log(`Wrote ${allItems.length} items to ${outPath}`);
-  process.exit(0);   
 }
 
-main().catch(err => {
-  console.error('Fatal:', err);
-  process.exit(1);
-});
+main()
+  .then(() => process.exit(0))
+  .catch(err => {
+    console.error('Fatal:', err);
+    process.exit(1);
+  });
