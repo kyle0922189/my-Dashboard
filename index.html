@@ -45,12 +45,14 @@ a { color: inherit; text-decoration: none; }
   display: -webkit-flex; display: flex; -webkit-flex-direction: column;
   -webkit-align-items: flex-end; align-items: flex-end;
   margin-right: 12px; font-size: 0.88em; color: #9aa7b8; line-height: 1.25;
+  cursor: pointer;
 }
 .weather-row1 { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
 .weather-mini .w-icon { font-size: 1.4em; margin-right: 5px; }
 .weather-mini .w-temp { font-size: 1.35em; font-weight: 400; color: #f0f6fc; }
 .weather-mini .w-city { font-size: 0.75em; color: #7d8b9e; margin-left: 5px; }
 .weather-row2 { font-size: 0.75em; color: #7d8b9e; white-space: nowrap; }
+.weather-mini .caret { font-size: 0.8em; margin-left: 4px; color: #6cb2ff; }
 .refresh-btn {
   background: #1c2331; color: #9aa7b8; border: 1px solid #303a4d;
   padding: 8px 12px; border-radius: 8px; font-size: 0.88em; cursor: pointer;
@@ -62,6 +64,21 @@ a { color: inherit; text-decoration: none; }
 .refresh-btn.loading .icon { -webkit-animation: spin 0.9s linear infinite; animation: spin 0.9s linear infinite; }
 @-webkit-keyframes spin { from { -webkit-transform: rotate(0deg); } to { -webkit-transform: rotate(360deg); } }
 @keyframes spin { from { -webkit-transform: rotate(0deg); } to { -webkit-transform: rotate(360deg); } }
+
+/* World clock slim bar */
+.world-bar {
+  -webkit-flex-shrink: 0; flex-shrink: 0;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  padding: 4px 18px; background: #0d1117; border-bottom: 1px solid #1a2130;
+  font-size: 0.8em; color: #8b98ab;
+  overflow-x: auto; white-space: nowrap;
+}
+.world-item { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-right: 22px; }
+.world-item .flag { margin-right: 5px; font-size: 1.1em; }
+.world-item .w-label { color: #7d8b9e; margin-right: 5px; }
+.world-item .w-time { color: #d6deeb; font-weight: 600; font-variant-numeric: tabular-nums; }
+.world-item .w-diff { color: #ffb347; font-size: 0.85em; margin-left: 4px; }
+
 .day-progress { height: 3px; width: 100%; background: #1a2130; overflow: hidden; }
 .day-progress-bar {
   height: 100%; width: 0%;
@@ -75,6 +92,7 @@ a { color: inherit; text-decoration: none; }
   -webkit-flex-shrink: 0; flex-shrink: 0;
 }
 .offline-banner.show { display: block; }
+
 .main {
   -webkit-flex: 1; flex: 1; display: -webkit-flex; display: flex;
   -webkit-flex-wrap: wrap; flex-wrap: wrap; padding: 4px;
@@ -96,7 +114,9 @@ a { color: inherit; text-decoration: none; }
 .card-calendar::before { background: #58a6ff; }
 .card-reminders::before { background: #ffb347; }
 .card-music::before { background: #a78bfa; }
+.card-currency::before { background: #2ed573; }
 .card-stocks::before { background: #3fb950; }
+
 .card-title {
   font-size: 0.78em; text-transform: uppercase; letter-spacing: 1.2px;
   color: #8b98ab; font-weight: 700; margin-bottom: 8px;
@@ -112,6 +132,7 @@ a { color: inherit; text-decoration: none; }
 .card-title .meta-tag.show { display: inline-block; }
 .card-title .meta-tag.info { background: rgba(88,166,255,0.12); color: #8bb8f8; }
 .card-title .meta-tag.warn { background: rgba(255,107,107,0.18); color: #ff8a8a; }
+
 .mini-btn {
   margin-left: auto; background: #1c2331; border: 1px solid #303a4d; color: #9aa7b8;
   min-width: 34px; height: 30px; border-radius: 6px;
@@ -126,6 +147,7 @@ a { color: inherit; text-decoration: none; }
 .mini-btn.loading .refresh-glyph { -webkit-animation: spin 0.9s linear infinite; animation: spin 0.9s linear infinite; }
 .mini-btn + .mini-btn { margin-left: 6px; }
 
+/* News */
 .card-news { -webkit-flex: 1 1 100%; flex: 1 1 100%; }
 .news-list {
   display: -webkit-flex; display: flex;
@@ -161,6 +183,7 @@ a { color: inherit; text-decoration: none; }
 .news-item a:active { color: #58a6ff; }
 .news-empty { color: #5c6878; font-size: 0.9em; padding: 18px 0; text-align: center; }
 
+/* Calendar */
 .card-calendar { -webkit-flex: 1 1 280px; flex: 1 1 280px; }
 .today-panel {
   background: rgba(31,111,235,0.10); border-left: 3px solid #1f6feb;
@@ -211,6 +234,7 @@ a { color: inherit; text-decoration: none; }
 }
 .cal-cell.has-events.today::after { background: #fff; }
 
+/* Reminders */
 .card-reminders { -webkit-flex: 1 1 280px; flex: 1 1 280px; }
 .reminder-add-row {
   display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
@@ -263,6 +287,7 @@ a { color: inherit; text-decoration: none; }
 .reminder-del:active { color: #ff6b6b; }
 .reminder-empty { color: #5c6878; font-size: 0.88em; text-align: center; padding: 16px 0; }
 
+/* Music */
 .card-music { -webkit-flex: 1 1 280px; flex: 1 1 280px; }
 .music-now { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-bottom: 8px; }
 .music-art {
@@ -333,6 +358,24 @@ a { color: inherit; text-decoration: none; }
 .music-link:active { background: #2a3446; color: #fff; }
 .music-help { font-size: 0.75em; color: #647084; margin-top: 5px; line-height: 1.35; }
 
+/* Currency */
+.card-currency { -webkit-flex: 1 1 100%; flex: 1 1 100%; min-height: 76px; }
+.currency-grid { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+.currency-item {
+  -webkit-flex: 1 1 19%; flex: 1 1 19%; min-width: 110px;
+  padding: 4px 10px 4px 0;
+  display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline;
+  font-size: 0.9em;
+}
+.currency-name { color: #9aa7b8; margin-right: 6px; white-space: nowrap; }
+.currency-price { font-weight: 700; color: #f0f6fc; font-variant-numeric: tabular-nums; margin-right: 6px; }
+.currency-change { font-size: 0.88em; font-variant-numeric: tabular-nums; }
+.currency-change.up { color: #ff7b7b; }
+.currency-change.down { color: #4ade80; }
+.currency-change.flat { color: #8b98ab; }
+.currency-change.na { color: #5c6878; }
+
+/* Stocks */
 .card-stocks { -webkit-flex: 1 1 100%; flex: 1 1 100%; }
 .stock-section { margin-bottom: 10px; }
 .stock-section:last-child { margin-bottom: 0; }
@@ -345,6 +388,7 @@ a { color: inherit; text-decoration: none; }
 .market-status {
   margin-left: 8px; font-size: 0.85em; padding: 1px 6px; border-radius: 4px;
   font-weight: 600; letter-spacing: 0.3px; text-transform: none;
+  font-variant-numeric: tabular-nums;
 }
 .market-status.open { background: rgba(63,185,80,0.16); color: #4ade80; }
 .market-status.closed { background: rgba(139,152,171,0.14); color: #8b98ab; }
@@ -372,14 +416,22 @@ a { color: inherit; text-decoration: none; }
   font-size: 0.78em; color: #647084; border-top: 1px solid #263042; background: #0d1117;
   display: -webkit-flex; display: flex;
   -webkit-justify-content: space-between; justify-content: space-between;
+  -webkit-align-items: center; align-items: center;
 }
 .status-right { color: #8b98ab; }
+.status-btn {
+  background: #1c2331; border: 1px solid #303a4d; color: #9aa7b8;
+  padding: 2px 8px; border-radius: 5px; font-size: 0.95em;
+  margin-right: 10px; cursor: pointer;
+}
+.status-btn:active { background: #2a3446; color: #fff; }
 
+/* Modals */
 .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 1000; }
 .modal.open { display: block; }
 .modal-backdrop { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); }
 .modal-box {
-  position: absolute; top: 10%; left: 50%; width: 90%; max-width: 460px;
+  position: absolute; top: 10%; left: 50%; width: 90%; max-width: 480px;
   background: #161c26; border: 1px solid #303a4d; border-radius: 14px;
   -webkit-transform: translateX(-50%); transform: translateX(-50%);
   -webkit-box-shadow: 0 12px 48px rgba(0,0,0,0.8); box-shadow: 0 12px 48px rgba(0,0,0,0.8);
@@ -424,6 +476,38 @@ a { color: inherit; text-decoration: none; }
   cursor: pointer; -webkit-appearance: none; -webkit-flex-shrink: 0; flex-shrink: 0; font-family: inherit;
 }
 .modal-add button:active { background: #388bfd; }
+
+/* Weather modal content */
+.forecast-list { padding: 10px 16px 14px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.forecast-row {
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid #1c2432;
+}
+.forecast-row:last-child { border-bottom: none; }
+.forecast-day { width: 74px; color: #8bb8f8; font-weight: 600; font-size: 0.92em; }
+.forecast-icon { width: 32px; font-size: 1.3em; text-align: center; margin-right: 6px; }
+.forecast-desc { -webkit-flex: 1; flex: 1; color: #c9d1d9; font-size: 0.9em; }
+.forecast-temp { color: #f0f6fc; font-weight: 600; width: 78px; text-align: right; font-size: 0.92em; }
+.forecast-rain { width: 64px; text-align: right; color: #6cb2ff; font-size: 0.88em; }
+
+/* News modal content */
+.news-modal-body { padding: 14px 16px 16px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.news-modal-meta { font-size: 0.82em; color: #8b98ab; margin-bottom: 8px; }
+.news-modal-summary {
+  font-size: 0.95em; line-height: 1.6; color: #d6deeb;
+  background: #0f141c; border: 1px solid #1f2633; border-radius: 8px;
+  padding: 12px; margin-bottom: 14px; white-space: pre-wrap; word-wrap: break-word;
+}
+.news-modal-actions { display: -webkit-flex; display: flex; -webkit-justify-content: flex-end; justify-content: flex-end; }
+.news-modal-actions a, .news-modal-actions button {
+  padding: 10px 16px; border-radius: 8px; font-size: 0.92em; font-weight: 600;
+  cursor: pointer; -webkit-appearance: none; font-family: inherit; margin-left: 8px;
+  border: 1px solid #1f6feb; background: #1f6feb; color: #fff; text-align: center;
+}
+.news-modal-actions button { background: #1c2331; border-color: #303a4d; color: #c9d1d9; }
+.news-modal-actions a:active { background: #388bfd; }
+.news-modal-actions button:active { background: #2a3446; }
+
 .backup-textarea {
   width: 100%; height: 180px; background: #0d1117; border: 1px solid #303a4d;
   color: #c9d1d9; border-radius: 8px; padding: 10px; font-size: 12px;
@@ -440,15 +524,31 @@ a { color: inherit; text-decoration: none; }
 .btn-primary { background: #1f6feb; border: 1px solid #1f6feb; color: #fff; }
 .btn-secondary { background: #1c2331; border: 1px solid #303a4d; color: #c9d1d9; }
 
+/* Night dim overlay */
+#nightOverlay {
+  display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.58); z-index: 2000;
+  -webkit-tap-highlight-color: transparent;
+}
+#nightOverlay.show { display: block; }
+#nightOverlay .night-hint {
+  position: absolute; bottom: 18px; left: 0; right: 0;
+  text-align: center; font-size: 12px; color: rgba(255,255,255,0.45);
+  letter-spacing: 0.5px;
+}
+
 @media (max-width: 820px) {
   .clock { font-size: 2em; }
   .date { font-size: 0.85em; margin-left: 8px; }
   .weather-mini .w-city { display: none; }
   .weather-row2 { display: none; }
   .stock-item { -webkit-flex: 0 0 50%; flex: 0 0 50%; }
+  .currency-item { -webkit-flex: 1 1 33%; flex: 1 1 33%; }
   .modal-box { top: 5%; max-height: 86%; }
   .news-list { max-height: 190px; }
   .today-panel { max-height: 132px; }
+  .world-bar { font-size: 0.74em; padding: 4px 12px; }
+  .world-item { margin-right: 14px; }
 }
 </style>
 </head>
@@ -462,11 +562,12 @@ a { color: inherit; text-decoration: none; }
     </div>
     <div class="header-right">
       <div class="hko-badge" id="hkoBadge">⚠️ 警告</div>
-      <div class="weather-mini">
+      <div class="weather-mini" onclick="openWeatherModal()" title="點擊看未來 3 日天氣">
         <div class="weather-row1">
           <span class="w-icon" id="weatherIcon">⛅</span>
           <span class="w-temp" id="weatherTemp">--°</span>
           <span class="w-city" id="weatherCity">Hong Kong</span>
+          <span class="caret">▾</span>
         </div>
         <div class="weather-row2" id="weatherDetail">--</div>
       </div>
@@ -475,12 +576,25 @@ a { color: inherit; text-decoration: none; }
       </button>
     </div>
   </div>
+  <div class="world-bar">
+    <div class="world-item">
+      <span class="flag">🇬🇧</span><span class="w-label">倫敦</span>
+      <span class="w-time" id="lonTime">--:--</span>
+      <span class="w-diff" id="lonDayDiff"></span>
+    </div>
+    <div class="world-item">
+      <span class="flag">🇺🇸</span><span class="w-label">紐約</span>
+      <span class="w-time" id="nycTime">--:--</span>
+      <span class="w-diff" id="nycDayDiff"></span>
+    </div>
+  </div>
   <div class="day-progress"><div class="day-progress-bar" id="dayProgressBar"></div></div>
 </header>
 <div class="offline-banner" id="offlineBanner">⚠️ 網絡離線 — 顯示快取資料</div>
 
 <main class="main">
 
+  <!-- News -->
   <div class="card card-news">
     <div class="card-title">
       <span class="icon">📰</span>新聞
@@ -495,6 +609,7 @@ a { color: inherit; text-decoration: none; }
     </div>
   </div>
 
+  <!-- Calendar -->
   <div class="card card-calendar">
     <div class="card-title"><span class="icon">📅</span>Calendar</div>
     <div class="today-panel" id="todayPanel">
@@ -508,6 +623,7 @@ a { color: inherit; text-decoration: none; }
     <div class="cal-grid" id="calendar"></div>
   </div>
 
+  <!-- Reminders -->
   <div class="card card-reminders">
     <div class="card-title">
       <span class="icon">✓</span>Reminders
@@ -526,6 +642,7 @@ a { color: inherit; text-decoration: none; }
     <ul class="reminder-list" id="reminderList"></ul>
   </div>
 
+  <!-- Music -->
   <div class="card card-music">
     <div class="card-title"><span class="icon">🎵</span>Music</div>
     <div class="music-now">
@@ -563,6 +680,18 @@ a { color: inherit; text-decoration: none; }
     <div class="music-help" id="musicHelp">SomaFM / RTHK 可直接播放；903 / Spotify / YouTube Music 需另開。</div>
   </div>
 
+  <!-- Currency Snapshot -->
+  <div class="card card-currency">
+    <div class="card-title">
+      <span class="icon">💱</span>匯率快訊 (HKD)
+      <span class="meta-tag info" id="fxUpdatedTag"></span>
+    </div>
+    <div class="currency-grid" id="currencyList">
+      <div style="color:#5c6878;font-size:0.9em;padding:4px">載入匯率中...</div>
+    </div>
+  </div>
+
+  <!-- Markets -->
   <div class="card card-stocks">
     <div class="card-title">
       <span class="icon">📈</span>Markets
@@ -576,9 +705,13 @@ a { color: inherit; text-decoration: none; }
 
 <footer class="status">
   <span id="statusLeft">準備中...</span>
-  <span class="status-right" id="statusRight">下次更新 --:--</span>
+  <span class="status-right">
+    <span class="status-btn" id="nightToggleBtn" onclick="toggleNightManual()">🌙 夜間</span>
+    <span id="statusRight">下次更新 --:--</span>
+  </span>
 </footer>
 
+<!-- Calendar Day Modal -->
 <div class="modal" id="dayModal">
   <div class="modal-backdrop" onclick="closeDayModal()"></div>
   <div class="modal-box">
@@ -594,6 +727,40 @@ a { color: inherit; text-decoration: none; }
   </div>
 </div>
 
+<!-- Weather Forecast Modal -->
+<div class="modal" id="weatherModal">
+  <div class="modal-backdrop" onclick="closeWeatherModal()"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">天氣預報 · 今日 / 未來 3 日</div>
+      <button class="modal-close" onclick="closeWeatherModal()">×</button>
+    </div>
+    <div class="forecast-list" id="weatherForecastContent">
+      <div class="modal-empty">載入中...</div>
+    </div>
+  </div>
+</div>
+
+<!-- News Summary Modal -->
+<div class="modal" id="newsModal">
+  <div class="modal-backdrop" onclick="closeNewsModal()"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="newsModalTitle">新聞摘要</div>
+      <button class="modal-close" onclick="closeNewsModal()">×</button>
+    </div>
+    <div class="news-modal-body">
+      <div class="news-modal-meta" id="newsModalMeta"></div>
+      <div class="news-modal-summary" id="newsModalSummary"></div>
+      <div class="news-modal-actions">
+        <button onclick="closeNewsModal()">關閉</button>
+        <a id="newsModalLink" href="#" target="_blank">開啟原文 ↗</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Backup Modal -->
 <div class="modal" id="backupModal">
   <div class="modal-backdrop" onclick="closeBackupModal()"></div>
   <div class="modal-box">
@@ -611,6 +778,11 @@ a { color: inherit; text-decoration: none; }
   </div>
 </div>
 
+<!-- Night Dim Overlay -->
+<div id="nightOverlay" onclick="wakeNightOverlay()">
+  <div class="night-hint">夜間調暗中 · 點擊畫面暫時調亮 1 分鐘</div>
+</div>
+
 <script>
 /* ============================================================
    嚴格 ES5，兼容 iOS 9.3.5 Safari
@@ -621,7 +793,8 @@ var CONFIG = {
   weather: { lat: 22.3193, lon: 114.1694, city: 'Hong Kong' },
   refreshMinutes: 15,
   stockTimeoutMs: 6000,
-  weatherTimeoutMs: 8000
+  weatherTimeoutMs: 8000,
+  currencyTimeoutMs: 8000
 };
 
 var HK_HOLIDAYS = {
@@ -653,6 +826,10 @@ function formatNum(n) {
   var r = i.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   return (neg ? '-' : '') + r + '.' + p[1];
 }
+function formatFx(n) {
+  if (isNaN(n)) return '--';
+  return n.toFixed(4);
+}
 function dateKey(y, m, d) { return y + '-' + pad2(m + 1) + '-' + pad2(d); }
 function todayKey() { var n = new Date(); return dateKey(n.getFullYear(), n.getMonth(), n.getDate()); }
 function nowTimeStr() { var d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()); }
@@ -681,6 +858,7 @@ function fetchJsonViaWorker(targetUrl, cb, timeoutMs) {
   }, timeoutMs || 8000);
 }
 
+/* ---------- Online status ---------- */
 function updateOnlineStatus() {
   var b = $('offlineBanner');
   if (navigator.onLine) b.className = 'offline-banner';
@@ -690,6 +868,91 @@ window.ononline = updateOnlineStatus;
 window.onoffline = updateOnlineStatus;
 updateOnlineStatus();
 
+/* ---------- DST helpers (ES5, no Intl dependency) ---------- */
+function getUSOffsetHours(date) {
+  var y = date.getUTCFullYear();
+  var mar1 = new Date(Date.UTC(y, 2, 1));
+  var firstSunMar = 1 + ((7 - mar1.getUTCDay()) % 7);
+  var dstStart = Date.UTC(y, 2, firstSunMar + 7, 7, 0, 0);
+  var nov1 = new Date(Date.UTC(y, 10, 1));
+  var firstSunNov = 1 + ((7 - nov1.getUTCDay()) % 7);
+  var dstEnd = Date.UTC(y, 10, firstSunNov, 6, 0, 0);
+  var t = date.getTime();
+  return (t >= dstStart && t < dstEnd) ? -4 : -5;
+}
+function getUKOffsetHours(date) {
+  var y = date.getUTCFullYear();
+  var mar31 = new Date(Date.UTC(y, 2, 31));
+  var lastSunMar = 31 - (mar31.getUTCDay() % 7);
+  var dstStart = Date.UTC(y, 2, lastSunMar, 1, 0, 0);
+  var oct31 = new Date(Date.UTC(y, 9, 31));
+  var lastSunOct = 31 - (oct31.getUTCDay() % 7);
+  var dstEnd = Date.UTC(y, 9, lastSunOct, 1, 0, 0);
+  var t = date.getTime();
+  return (t >= dstStart && t < dstEnd) ? 1 : 0;
+}
+function formatHHMM(dt) {
+  return pad2(dt.getUTCHours()) + ':' + pad2(dt.getUTCMinutes());
+}
+function dateDiffLabel(localDate, targetUTCDateObj) {
+  var localKey = localDate.getFullYear() + '-' + pad2(localDate.getMonth() + 1) + '-' + pad2(localDate.getDate());
+  var tKey = targetUTCDateObj.getUTCFullYear() + '-' + pad2(targetUTCDateObj.getUTCMonth() + 1) + '-' + pad2(targetUTCDateObj.getUTCDate());
+  if (tKey === localKey) return '';
+  var l = new Date(localKey + 'T00:00:00Z').getTime();
+  var t = new Date(tKey + 'T00:00:00Z').getTime();
+  var diff = Math.round((t - l) / 86400000);
+  if (diff === 1) return '+1日';
+  if (diff === -1) return '-1日';
+  if (diff > 1) return '+' + diff + '日';
+  return diff + '日';
+}
+
+/* ---------- World clock update ---------- */
+function updateWorldClock() {
+  var now = new Date();
+  var utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+  var lon = new Date(utcMs + getUKOffsetHours(now) * 3600000);
+  var nyc = new Date(utcMs + getUSOffsetHours(now) * 3600000);
+  $('lonTime').textContent = formatHHMM(lon);
+  $('nycTime').textContent = formatHHMM(nyc);
+  $('lonDayDiff').textContent = dateDiffLabel(now, lon);
+  $('nycDayDiff').textContent = dateDiffLabel(now, nyc);
+}
+
+/* ---------- Night dim overlay ---------- */
+var nightManual = false;
+var nightWakeUntil = 0;
+var nightAutoWasOn = false;
+function isNightHours() {
+  var h = new Date().getHours();
+  return (h >= 22 || h < 7);
+}
+function updateNightOverlay() {
+  var overlay = $('nightOverlay');
+  if (!overlay) return;
+  var shouldDim = nightManual || isNightHours();
+  if (!shouldDim) {
+    overlay.className = '';
+    return;
+  }
+  if (Date.now() < nightWakeUntil) {
+    overlay.className = '';
+    return;
+  }
+  overlay.className = 'show';
+}
+function wakeNightOverlay() {
+  nightWakeUntil = Date.now() + 60000;
+  updateNightOverlay();
+}
+function toggleNightManual() {
+  nightManual = !nightManual;
+  if (!nightManual) nightWakeUntil = 0;
+  $('nightToggleBtn').textContent = nightManual ? '🌙 夜間(開)' : '🌙 夜間';
+  updateNightOverlay();
+}
+
+/* ---------- Clock + Day progress ---------- */
 var lastTodayKey = null;
 var lastReloadDate = todayKey();
 function updateClock() {
@@ -702,6 +965,9 @@ function updateClock() {
   var k = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
   if (lastTodayKey !== null && lastTodayKey !== k) renderCalendar();
   lastTodayKey = k;
+  updateWorldClock();
+  updateMarketCountdowns();
+  updateNightOverlay();
   if (now.getHours() === 4 && now.getMinutes() === 0 && lastReloadDate !== k) {
     lastReloadDate = k;
     setTimeout(function() { location.reload(); }, 2000);
@@ -709,6 +975,7 @@ function updateClock() {
 }
 setInterval(updateClock, 1000);
 
+/* ---------- Calendar Events ---------- */
 var EVENTS_KEY = 'ipad_calendar_events';
 var viewYear = null, viewMonth = null, currentModalDate = null;
 
@@ -753,7 +1020,6 @@ function getDueRecurringRemindersFor(dt) {
   return out;
 }
 
-/* 今日 + 未來 3 天事件面板 */
 function renderTodayPanel() {
   var panel = $('todayPanel');
   var base = new Date();
@@ -764,10 +1030,8 @@ function renderTodayPanel() {
   for (var p = 0; p < allRem.length; p++) {
     if (!allRem[p].recur && !allRem[p].done) pendingOneOff.push(allRem[p]);
   }
-
   var html = '';
   var hasAny = false;
-
   for (var offset = 0; offset <= 3; offset++) {
     var dt = new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset);
     var dk = dateKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
@@ -776,21 +1040,15 @@ function renderTodayPanel() {
     var dueRecur = getDueRecurringRemindersFor(dt);
     var showOneOff = (offset === 0 && pendingOneOff.length > 0);
     var dayHas = (dayEvents.length || dueRecur.length || showOneOff || hol);
-
     if (offset > 0 && !dayHas) continue;
-
     var label = '';
     if (offset === 0) label = '今日';
     else if (offset === 1) label = '明日';
     else if (offset === 2) label = '後日';
     else label = '星期' + days[dt.getDay()];
     var dateStr = (dt.getMonth() + 1) + '/' + dt.getDate();
-
     if (dayHas) hasAny = true;
-
-    html += '<div class="today-day-header">' + label + ' · ' + dateStr +
-            (hol ? ' · ' + esc(hol) : '') + '</div>';
-
+    html += '<div class="today-day-header">' + label + ' · ' + dateStr + (hol ? ' · ' + esc(hol) : '') + '</div>';
     for (var j = 0; j < dayEvents.length; j++) {
       html += '<div class="today-item"><span class="today-dot ev"></span>' + esc(dayEvents[j].text) + '</div>';
     }
@@ -806,16 +1064,11 @@ function renderTodayPanel() {
       html += '<div class="today-item"><span class="today-dot hol"></span>公眾假期</div>';
     }
   }
-
-  if (!hasAny) {
-    html = '<div class="today-empty">未來 3 天暫無事件或提醒</div>';
-  }
-
+  if (!hasAny) html = '<div class="today-empty">未來 3 天暫無事件或提醒</div>';
   var nextHol = findNextHoliday();
   if (nextHol) {
     html += '<div class="today-item" style="color:#ff9b9b;margin-top:3px;"><span class="today-dot hol"></span>下個假期：' + esc(nextHol.name) + '（' + nextHol.days + ' 日後）</div>';
   }
-
   panel.innerHTML = html;
 }
 
@@ -902,6 +1155,7 @@ function deleteEvent(i) {
   }
 }
 
+/* ---------- Reminders ---------- */
 function getReminders() {
   try { var s = localStorage.getItem('ipad_reminders'); return s ? JSON.parse(s) : []; }
   catch (e) { return []; }
@@ -982,6 +1236,7 @@ function deleteReminder(i) {
   loadReminders();
 }
 
+/* ---------- Backup Modal ---------- */
 function openBackupModal() {
   $('backupModal').className = 'modal open';
   $('backupTextarea').value = '';
@@ -1008,7 +1263,7 @@ function importData() {
   }
 }
 
-/* Music */
+/* ---------- Music ---------- */
 var playlist = [
   { id: 'groovesalad', title: 'Groove Salad',  artist: 'SomaFM Chill',   src: 'http://ice1.somafm.com/groovesalad-128-mp3', type: 'somafm' },
   { id: 'lush',        title: 'Lush',          artist: 'SomaFM Vocals',  src: 'http://ice1.somafm.com/lush-128-mp3', type: 'somafm' },
@@ -1109,7 +1364,10 @@ audio.onerror = function() {
   $('musicSub').textContent = '無法播放 — ' + msg + '（可試其他電台）';
 };
 
-/* Weather + HKO */
+/* ---------- Weather + 3-day forecast modal ---------- */
+var WEATHER_CACHE_KEY = 'ipad_weather_cache_v1';
+var lastWeatherData = null;
+
 function weatherCodeToIcon(code) {
   if (code === 0) return '☀️';
   if (code <= 3) return '⛅';
@@ -1121,31 +1379,111 @@ function weatherCodeToIcon(code) {
   if (code >= 95) return '⛈️';
   return '🌤️';
 }
+function weatherCodeToText(code) {
+  if (code === 0) return '晴朗';
+  if (code <= 2) return '大致天晴';
+  if (code === 3) return '多雲';
+  if (code === 45 || code === 48) return '有霧';
+  if (code >= 51 && code <= 57) return '毛毛雨';
+  if (code >= 61 && code <= 67) return '有雨';
+  if (code >= 71 && code <= 77) return '有雪';
+  if (code >= 80 && code <= 82) return '陣雨';
+  if (code >= 95) return '雷暴';
+  return '多雲';
+}
+
+function saveWeatherCache(data) {
+  try { localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: data })); } catch (e) {}
+}
+function loadWeatherCache() {
+  try { var s = localStorage.getItem(WEATHER_CACHE_KEY); return s ? JSON.parse(s).data : null; }
+  catch (e) { return null; }
+}
+function applyWeatherData(json) {
+  if (!json) return;
+  lastWeatherData = json;
+  var cur = json.current || json.current_weather;
+  if (!cur) return;
+  var temp = (cur.temperature_2m !== undefined) ? cur.temperature_2m : cur.temperature;
+  var code = (cur.weather_code !== undefined) ? cur.weather_code : cur.weathercode;
+  $('weatherIcon').textContent = weatherCodeToIcon(code);
+  $('weatherTemp').textContent = Math.round(temp) + '°C';
+  $('weatherCity').textContent = CONFIG.weather.city;
+
+  var parts = [];
+  if (cur.relative_humidity_2m !== undefined) parts.push('濕 ' + Math.round(cur.relative_humidity_2m) + '%');
+  if (cur.wind_speed_10m !== undefined) parts.push('風 ' + Math.round(cur.wind_speed_10m) + 'km/h');
+  if (json.daily && json.daily.precipitation_probability_max && json.daily.precipitation_probability_max.length > 1) {
+    var tomRain = json.daily.precipitation_probability_max[1];
+    if (tomRain !== null && tomRain !== undefined) parts.push('明雨 ' + Math.round(tomRain) + '%');
+  }
+  $('weatherDetail').textContent = parts.join(' · ');
+  if ($('weatherModal').className.indexOf('open') !== -1) renderWeatherForecast();
+}
 function fetchWeather() {
   var w = CONFIG.weather;
   var target = 'https://api.open-meteo.com/v1/forecast?latitude=' + w.lat +
     '&longitude=' + w.lon +
     '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m' +
-    '&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1';
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+    '&timezone=auto&forecast_days=4';
   fetchJsonViaWorker(target, function(err, json) {
-    if (err || !json) { $('weatherTemp').textContent = '--°'; return; }
-    var cur = json.current || json.current_weather;
-    if (!cur) return;
-    var temp = (cur.temperature_2m !== undefined) ? cur.temperature_2m : cur.temperature;
-    var code = (cur.weather_code !== undefined) ? cur.weather_code : cur.weathercode;
-    $('weatherIcon').textContent = weatherCodeToIcon(code);
-    $('weatherTemp').textContent = Math.round(temp) + '°C';
-    $('weatherCity').textContent = w.city;
-    var parts = [];
-    if (cur.relative_humidity_2m !== undefined) parts.push('濕 ' + Math.round(cur.relative_humidity_2m) + '%');
-    if (cur.wind_speed_10m !== undefined) parts.push('風 ' + Math.round(cur.wind_speed_10m) + 'km/h');
-    if (cur.apparent_temperature !== undefined) parts.push('體感 ' + Math.round(cur.apparent_temperature) + '°');
-    if (json.daily && json.daily.temperature_2m_max && json.daily.temperature_2m_min) {
-      parts.push('今日 ' + Math.round(json.daily.temperature_2m_min[0]) + '–' + Math.round(json.daily.temperature_2m_max[0]) + '°');
-    }
-    $('weatherDetail').textContent = parts.join(' · ');
+    if (err || !json) return;
+    applyWeatherData(json);
+    saveWeatherCache(json);
   }, CONFIG.weatherTimeoutMs);
 }
+function renderWeatherForecast() {
+  var box = $('weatherForecastContent');
+  if (!lastWeatherData || !lastWeatherData.daily) {
+    box.innerHTML = '<div class="modal-empty">暫無天氣資料</div>';
+    return;
+  }
+  var daily = lastWeatherData.daily;
+  var cur = lastWeatherData.current || lastWeatherData.current_weather || {};
+  var days = ['日','一','二','三','四','五','六'];
+  var html = '';
+  // Current summary
+  var curParts = [];
+  if (cur.temperature_2m !== undefined) curParts.push('現在 ' + Math.round(cur.temperature_2m) + '°C');
+  if (cur.apparent_temperature !== undefined) curParts.push('體感 ' + Math.round(cur.apparent_temperature) + '°');
+  if (cur.relative_humidity_2m !== undefined) curParts.push('濕度 ' + Math.round(cur.relative_humidity_2m) + '%');
+  if (cur.wind_speed_10m !== undefined) curParts.push('風速 ' + Math.round(cur.wind_speed_10m) + ' km/h');
+  html += '<div style="margin-bottom:10px;color:#8bb8f8;font-size:0.92em;">' + curParts.join(' · ') + '</div>';
+
+  var labels = ['今日', '明日', '後日', '大後日'];
+  var count = Math.min(daily.time ? daily.time.length : 0, 4);
+  for (var i = 0; i < count; i++) {
+    var dateStr = daily.time[i] || '';
+    var parts = dateStr.split('-');
+    var label = labels[i] || '';
+    if (i >= 1 && parts.length === 3) {
+      var dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+      var m = parseInt(parts[1], 10), d = parseInt(parts[2], 10);
+      label = label + ' (' + m + '/' + d + ' 週' + days[dt.getDay()] + ')';
+    }
+    var code = daily.weather_code ? daily.weather_code[i] : 0;
+    var tmax = daily.temperature_2m_max ? daily.temperature_2m_max[i] : null;
+    var tmin = daily.temperature_2m_min ? daily.temperature_2m_min[i] : null;
+    var rain = daily.precipitation_probability_max ? daily.precipitation_probability_max[i] : null;
+    html += '<div class="forecast-row">' +
+      '<div class="forecast-day">' + esc(label) + '</div>' +
+      '<div class="forecast-icon">' + weatherCodeToIcon(code) + '</div>' +
+      '<div class="forecast-desc">' + weatherCodeToText(code) + '</div>' +
+      '<div class="forecast-temp">' +
+        (tmin !== null ? Math.round(tmin) : '--') + '–' + (tmax !== null ? Math.round(tmax) : '--') + '°' +
+      '</div>' +
+      '<div class="forecast-rain">' + (rain !== null && rain !== undefined ? '雨 ' + Math.round(rain) + '%' : '') + '</div>' +
+      '</div>';
+  }
+  box.innerHTML = html || '<div class="modal-empty">暫無預報資料</div>';
+}
+function openWeatherModal() {
+  $('weatherModal').className = 'modal open';
+  renderWeatherForecast();
+}
+function closeWeatherModal() { $('weatherModal').className = 'modal'; }
+
 function fetchHkoWarning() {
   var target = 'https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=tc';
   fetchJsonViaWorker(target, function(err, json) {
@@ -1164,9 +1502,11 @@ function fetchHkoWarning() {
   }, 8000);
 }
 
-/* News */
+/* ---------- News (with summary modal) ---------- */
 var newsDone = false;
-var NEWS_CACHE_KEY = 'ipad_news_json_cache_v3';
+var NEWS_CACHE_KEY = 'ipad_news_json_cache_v4';
+var flatNewsItems = [];
+
 function loadNewsCache() {
   try { var s = localStorage.getItem(NEWS_CACHE_KEY); return s ? JSON.parse(s) : null; }
   catch (e) { return null; }
@@ -1214,11 +1554,12 @@ function renderNewsFromJson(items) {
   if (!items || !items.length) {
     $('newsList').innerHTML = '<div class="news-col"><div class="news-empty">暫無新聞</div></div>'; return;
   }
+  flatNewsItems = items;
   var groups = [], seen = {};
   for (var i = 0; i < items.length; i++) {
     var it = items[i], cat = it.category || '新聞';
     if (!seen[cat]) { seen[cat] = { name: cat, cls: categoryToClass(cat), items: [] }; groups.push(seen[cat]); }
-    seen[cat].items.push({ title: it.title, link: it.link });
+    seen[cat].items.push({ idx: i, title: it.title, link: it.link });
   }
   var half = Math.ceil(groups.length / 2);
   var left = groups.slice(0, half), right = groups.slice(half);
@@ -1229,7 +1570,7 @@ function renderNewsFromJson(items) {
       for (var j = 0; j < g.items.length; j++) {
         h += '<div class="news-item">' +
           '<span class="news-cat cat-' + g.cls + '">' + g.name + '</span>' +
-          '<a href="' + esc(g.items[j].link) + '" target="_blank">' + esc(g.items[j].title) + '</a></div>';
+          '<a href="javascript:void(0)" onclick="openNewsModal(' + g.items[j].idx + '); return false;">' + esc(g.items[j].title) + '</a></div>';
       }
     }
     return h;
@@ -1246,6 +1587,17 @@ function categoryToClass(cat) {
   if (cat.indexOf('體育') !== -1) return 'sports';
   return 'news';
 }
+function openNewsModal(idx) {
+  var it = flatNewsItems[idx];
+  if (!it) return;
+  $('newsModalTitle').textContent = it.title || '新聞摘要';
+  $('newsModalMeta').textContent = (it.category || '新聞') + ' · 摘要預覽';
+  var sum = it.summary || '';
+  $('newsModalSummary').textContent = sum ? sum : '（此新聞沒有提供摘要，請點擊「開啟原文」閱讀全文）';
+  $('newsModalLink').href = it.link || '#';
+  $('newsModal').className = 'modal open';
+}
+function closeNewsModal() { $('newsModal').className = 'modal'; }
 function refreshNews() {
   var btn = $('newsRefreshBtn');
   if (btn.className.indexOf('loading') !== -1) return;
@@ -1253,7 +1605,83 @@ function refreshNews() {
   fetchNews();
 }
 
-/* Stocks */
+/* ---------- Currency Snapshot (HKD pairs via Yahoo) ---------- */
+var currencyDefs = [
+  { ticker: 'HKD=X',     label: 'USD/HKD (HKD=X)' },
+  { ticker: 'USDHKD=X',  label: 'USDHKD' },
+  { ticker: 'JPYHKD=X',  label: 'JPY/HKD' },
+  { ticker: 'CNYHKD=X',  label: 'CNY/HKD' },
+  { ticker: 'EURHKD=X',  label: 'EUR/HKD' }
+];
+var CURRENCY_CACHE_KEY = 'ipad_currency_cache_v1';
+var currencyData = {};
+
+function loadCurrencyCache() {
+  try {
+    var s = localStorage.getItem(CURRENCY_CACHE_KEY);
+    if (!s) return null;
+    var c = JSON.parse(s);
+    if (!c || !c.data) return null;
+    currencyData = c.data;
+    return c;
+  } catch (e) { return null; }
+}
+function saveCurrencyCache() {
+  try { localStorage.setItem(CURRENCY_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: currencyData })); } catch (e) {}
+}
+function fetchCurrencyRates() {
+  var pending = currencyDefs.length;
+  if (!pending) return;
+  for (var i = 0; i < currencyDefs.length; i++) {
+    (function(def) {
+      var url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(def.ticker) + '?interval=1d&range=1d';
+      fetchJsonViaWorker(url, function(err, json) {
+        if (!err && json && json.chart && json.chart.result && json.chart.result[0]) {
+          var meta = json.chart.result[0].meta;
+          var price = meta.regularMarketPrice;
+          var prev = meta.chartPreviousClose || meta.previousClose;
+          if (price !== undefined && prev !== undefined && prev !== 0) {
+            currencyData[def.ticker] = {
+              price: price,
+              pct: ((price - prev) / prev) * 100
+            };
+          }
+        }
+        pending--;
+        if (pending === 0) {
+          saveCurrencyCache();
+          renderCurrency();
+          var tag = $('fxUpdatedTag');
+          tag.textContent = '更新於 ' + nowTimeStr();
+          tag.className = 'meta-tag info show';
+        }
+      }, CONFIG.currencyTimeoutMs);
+    })(currencyDefs[i]);
+  }
+}
+function renderCurrency() {
+  var container = $('currencyList');
+  var html = '';
+  for (var i = 0; i < currencyDefs.length; i++) {
+    var def = currencyDefs[i];
+    var d = currencyData[def.ticker];
+    var priceStr = '--', changeStr = 'N/A', cls = 'currency-change na';
+    if (d && d.price !== undefined) {
+      priceStr = formatFx(d.price);
+      var pct = d.pct;
+      if (pct > 0) { cls = 'currency-change up'; changeStr = '↑' + Math.abs(pct).toFixed(2) + '%'; }
+      else if (pct < 0) { cls = 'currency-change down'; changeStr = '↓' + Math.abs(pct).toFixed(2) + '%'; }
+      else { cls = 'currency-change flat'; changeStr = '0.00%'; }
+    }
+    html += '<div class="currency-item">' +
+      '<span class="currency-name">' + esc(def.label) + '</span>' +
+      '<span class="currency-price">' + priceStr + '</span>' +
+      '<span class="' + cls + '">' + changeStr + '</span></div>';
+  }
+  container.innerHTML = html;
+}
+
+/* ---------- Stocks ---------- */
 var stockSections = [
   { title: '主要指數', marketType: 'mix', items: [
     { code: 'usNDX', name: '納指' }, { code: 'usDJI', name: '道指' },
@@ -1269,211 +1697,4 @@ var stockSections = [
     { code: 'usGOOG', name: 'Google' }, { code: 'usSPCX', name: 'SpaceX' },
     { code: 'usMU', name: 'MU' }, { code: 'usTSM', name: 'TSM' },
     { code: 'usMP', name: 'MP' }, { code: 'usMCD', name: 'MCD' },
-    { code: 'usPM', name: 'PM' }, { code: 'usINTC', name: 'INTC' },
-    { code: 'usIBB', name: 'IBB' }, { code: 'btcusd', name: 'Bitcoin', yahoo: 'BTC-USD' }
-  ]},
-  { title: '港股', marketType: 'hk', items: [
-    { code: 'hk00700', name: '騰訊 700' }, { code: 'hk00388', name: '港交所 388' },
-    { code: 'hk03750', name: '寧德 3750' }, { code: 'hk03690', name: '美團 3690' },
-    { code: 'hk00981', name: '中芯 981' }, { code: 'hk01548', name: '金斯瑞 1548' },
-    { code: 'hk03081', name: '價值黃金 3081' }
-  ]}
-];
-var STOCK_CACHE_KEY = 'ipad_stocks_cache_v2';
-var stocksDone = false;
-var yahooCache = {};
-
-function allStockCodes() {
-  var out = [];
-  for (var i = 0; i < stockSections.length; i++)
-    for (var j = 0; j < stockSections[i].items.length; j++) out.push(stockSections[i].items[j].code);
-  return out;
-}
-function loadStockCache() {
-  try {
-    var s = localStorage.getItem(STOCK_CACHE_KEY);
-    if (!s) return null;
-    var c = JSON.parse(s);
-    if (!c || !c.raw) return null;
-    for (var code in c.raw) if (c.raw.hasOwnProperty(code)) window['v_' + code] = c.raw[code];
-    if (c.yahoo) yahooCache = c.yahoo;
-    return c;
-  } catch (e) { return null; }
-}
-function saveStockCache() {
-  var raw = {}, codes = allStockCodes(), count = 0;
-  for (var i = 0; i < codes.length; i++) {
-    var k = 'v_' + codes[i];
-    if (window[k]) { raw[codes[i]] = window[k]; count++; }
-  }
-  if (!count) return;
-  try { localStorage.setItem(STOCK_CACHE_KEY, JSON.stringify({ ts: Date.now(), raw: raw, yahoo: yahooCache })); } catch (e) {}
-}
-function fetchStocks() {
-  stocksDone = false;
-  var codes = allStockCodes();
-  var loaded = false;
-  var s = document.createElement('script');
-  s.charset = 'gbk';
-  s.src = 'https://qt.gtimg.cn/q=' + codes.join(',');
-  s.onload = s.onerror = function() {
-    if (loaded) return; loaded = true;
-    saveStockCache(); renderStocks(); updateStockTimestamp(); fetchYahooFallback();
-  };
-  document.head.appendChild(s);
-  setTimeout(function() {
-    if (loaded) return; loaded = true;
-    renderStocks(); updateStockTimestamp(); fetchYahooFallback();
-  }, CONFIG.stockTimeoutMs);
-}
-function fetchYahooFallback() {
-  var pending = 0, targets = [];
-  for (var s = 0; s < stockSections.length; s++) {
-    var items = stockSections[s].items;
-    for (var i = 0; i < items.length; i++) {
-      var it = items[i];
-      if (!it.yahoo) continue;
-      var raw = window['v_' + it.code], hasGood = false;
-      if (raw && typeof raw === 'string') {
-        var parts = raw.split('~');
-        if (parts.length > 32 && !isNaN(parseFloat(parts[3]))) hasGood = true;
-      }
-      if (!hasGood) targets.push(it);
-    }
-  }
-  if (!targets.length) { stocksDone = true; checkAllDone(); return; }
-  pending = targets.length;
-  for (var t = 0; t < targets.length; t++) {
-    (function(item) {
-      var url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + item.yahoo + '?interval=1d&range=1d';
-      fetchJsonViaWorker(url, function(err, json) {
-        if (!err && json && json.chart && json.chart.result && json.chart.result[0]) {
-          var meta = json.chart.result[0].meta;
-          var price = meta.regularMarketPrice;
-          var prev = meta.chartPreviousClose || meta.previousClose;
-          if (price !== undefined && prev !== undefined && prev !== 0) {
-            yahooCache[item.code] = { price: price, pct: ((price - prev) / prev) * 100 };
-          }
-        }
-        pending--;
-        if (pending === 0) { saveStockCache(); renderStocks(); stocksDone = true; checkAllDone(); }
-      }, 8000);
-    })(targets[t]);
-  }
-}
-function updateStockTimestamp() {
-  var tag = $('stockUpdatedTag');
-  tag.textContent = '更新於 ' + nowTimeStr();
-  tag.className = 'meta-tag info show';
-}
-function getMarketStatus(marketType) {
-  var now = new Date(), dow = now.getDay();
-  var hhmm = now.getHours() * 100 + now.getMinutes();
-  if (dow === 0 || dow === 6) return { open: false, text: '休市' };
-  if (marketType === 'hk') {
-    if ((hhmm >= 930 && hhmm < 1200) || (hhmm >= 1300 && hhmm < 1600)) return { open: true, text: '開市中' };
-    return { open: false, text: '休市' };
-  }
-  if (marketType === 'us') {
-    if (hhmm >= 2130 || hhmm < 500) return { open: true, text: '開市中(美)' };
-    return { open: false, text: '休市' };
-  }
-  return { open: false, text: '' };
-}
-function renderStocks() {
-  var container = $('stockList'), html = '';
-  for (var s = 0; s < stockSections.length; s++) {
-    var sec = stockSections[s];
-    html += '<div class="stock-section"><div class="stock-section-title">' + sec.title;
-    if (sec.marketType === 'hk' || sec.marketType === 'us') {
-      var ms = getMarketStatus(sec.marketType);
-      html += '<span class="market-status ' + (ms.open ? 'open' : 'closed') + '">' + ms.text + '</span>';
-    }
-    html += '</div><div class="stock-grid">';
-    for (var i = 0; i < sec.items.length; i++) {
-      var item = sec.items[i];
-      var raw = window['v_' + item.code];
-      var priceStr = '--', display = 'N/A', cls = 'stock-change na';
-      if (raw && typeof raw === 'string') {
-        var parts = raw.split('~');
-        if (parts.length > 32) {
-          var pNum = parseFloat(parts[3]);
-          if (!isNaN(pNum)) priceStr = formatNum(pNum);
-          var pctNum = parseFloat(parts[32]);
-          if (!isNaN(pctNum)) {
-            if (pctNum > 0) { cls = 'stock-change up'; display = '↑' + Math.abs(pctNum).toFixed(2) + '%'; }
-            else if (pctNum < 0) { cls = 'stock-change down'; display = '↓' + Math.abs(pctNum).toFixed(2) + '%'; }
-            else { cls = 'stock-change flat'; display = '0.00%'; }
-          }
-        }
-      }
-      if (cls === 'stock-change na' && yahooCache[item.code]) {
-        var y = yahooCache[item.code];
-        priceStr = formatNum(y.price);
-        if (y.pct > 0) { cls = 'stock-change up'; display = '↑' + Math.abs(y.pct).toFixed(2) + '%'; }
-        else if (y.pct < 0) { cls = 'stock-change down'; display = '↓' + Math.abs(y.pct).toFixed(2) + '%'; }
-        else { cls = 'stock-change flat'; display = '0.00%'; }
-      }
-      if (item.code === 'usSPCX' && cls === 'stock-change na') display = '未上市';
-      html += '<div class="stock-item">' +
-        '<span class="stock-name">' + item.name + '</span>' +
-        '<span class="stock-price">' + priceStr + '</span>' +
-        '<span class="' + cls + '">' + display + '</span></div>';
-    }
-    html += '</div></div>';
-  }
-  container.innerHTML = html;
-}
-
-/* Refresh */
-var nextRefreshAt = Date.now() + CONFIG.refreshMinutes * 60 * 1000;
-function checkAllDone() {
-  if (stocksDone && newsDone) {
-    $('refreshBtn').className = 'refresh-btn';
-    $('statusLeft').textContent = '上次更新 ' + nowTimeStr();
-  }
-}
-function updateCountdown() {
-  var rem = Math.max(0, nextRefreshAt - Date.now());
-  var min = Math.floor(rem / 60000);
-  var sec = Math.floor((rem % 60000) / 1000);
-  $('statusRight').textContent = '下次更新 ' + pad2(min) + ':' + pad2(sec);
-}
-function refreshAll() {
-  $('refreshBtn').className = 'refresh-btn loading';
-  $('statusLeft').textContent = '更新中...';
-  fetchNews();
-  fetchStocks();
-  fetchWeather();
-  fetchHkoWarning();
-  renderCalendar();
-  nextRefreshAt = Date.now() + CONFIG.refreshMinutes * 60 * 1000;
-}
-
-setInterval(updateCountdown, 1000);
-setInterval(refreshAll, CONFIG.refreshMinutes * 60 * 1000);
-updateClock();
-loadReminders();
-renderStations();
-loadTrack(0);
-updateCountdown();
-renderCalendar();
-
-var hasCache = false;
-var nc = loadNewsCache();
-if (nc && nc.items && nc.items.length) {
-  renderNewsFromJson(nc.items);
-  updateNewsTimestamp(nc.updatedAt);
-  hasCache = true;
-}
-var sc = loadStockCache();
-if (sc) { renderStocks(); hasCache = true; }
-if (hasCache) {
-  $('newsCacheTag').className = 'meta-tag show';
-  $('stockCacheTag').className = 'meta-tag show';
-  $('statusLeft').textContent = '顯示快取 · 更新中...';
-}
-refreshAll();
-</script>
-</body>
-</html>
+    { code: 'us
