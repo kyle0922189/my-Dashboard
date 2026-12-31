@@ -1049,43 +1049,87 @@ function renderNewsProgressive() {
 }
 
 function fetchNews() {
-  newsDone = false;
-  newsPending = newsSources.length;
-  for (var i = 0; i < feedState.length; i++) feedState[i].err = false;
-  for (var k = 0; k < newsSources.length; k++) {
-    (function(idx) {
-      fetchNewsSource(newsSources[idx], function(err, items) {
-        if (!err && items && items.length) {
-          feedState[idx].items = items.slice(0, 3);
-          feedState[idx].err = false;
-        } else {
-          if (!feedState[idx].items) feedState[idx].items = [];
-          feedState[idx].err = true;
-        }
-        renderNewsProgressive();
-        newsPending--;
-        if (newsPending === 0) {
-          saveNewsCache();
-          newsDone = true;
-          $('newsCacheTag').className = 'cache-tag';
-          $('newsRefreshBtn').className = 'mini-refresh';
-          checkAllDone();
-        }
-      });
-    })(k);
+  var newsJsonUrl = './news.json'; // 如果 Pages 從 docs/ 發布，改為 './docs/news.json' 或直接 './news.json' 取決於實際路徑
+
+  xhrGet(newsJsonUrl, function(err, data) {
+    $('newsRefreshBtn').className = 'mini-refresh'; // 無論成功失敗都停止轉圈
+  // ... 其餘邏輯
+}, 8000);
+    if (err) {
+      // 如果 JSON 讀取失敗，保留舊的快取內容（如果有）
+      console.warn('News JSON fetch failed:', err);
+      return;
+    }
+    try {
+      var json = JSON.parse(data);
+      var items = json.items || [];
+      renderNewsFromJson(items);
+      $('newsCacheTag').className = 'cache-tag'; // 隱藏快取標籤
+      newsDone = true;
+      checkAllDone();
+    } catch (e) {
+      console.error('News JSON parse error:', e);
+    }
+  }, 8000);
+}
+
+function renderNewsFromJson(items) {
+  if (!items || !items.length) {
+    $('newsList').innerHTML = '<div class="news-col"><div class="news-empty">暫無新聞</div></div>';
+    return;
   }
+
+  // 按 category 分組
+  var groups = [];
+  var seen = {};
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    var cat = it.category || '新聞';
+    if (!seen[cat]) {
+      seen[cat] = { name: cat, cls: categoryToClass(cat), items: [] };
+      groups.push(seen[cat]);
+    }
+    seen[cat].items.push({ title: it.title, link: it.link });
+  }
+
+  // 兩欄渲染
+  var half = Math.ceil(groups.length / 2);
+  var left = groups.slice(0, half);
+  var right = groups.slice(half);
+
+  function renderCol(gs) {
+    var h = '';
+    for (var i = 0; i < gs.length; i++) {
+      var g = gs[i];
+      for (var j = 0; j < g.items.length; j++) {
+        h += '<div class="news-item">' +
+          '<span class="news-cat cat-' + g.cls + '">' + g.name + '</span>' +
+          '<a href="' + esc(g.items[j].link) + '" target="_blank">' + esc(g.items[j].title) + '</a>' +
+          '</div>';
+      }
+    }
+    return h;
+  }
+
+  $('newsList').innerHTML =
+    '<div class="news-col">' + renderCol(left) + '</div>' +
+    '<div class="news-col">' + renderCol(right) + '</div>';
+}
+
+function categoryToClass(cat) {
+  if (cat.indexOf('港聞') !== -1) return 'news';
+  if (cat.indexOf('財經') !== -1) return 'finance';
+  if (cat.indexOf('國際') !== -1) return 'world';
+  if (cat.indexOf('地產') !== -1) return 'finance';
+  return 'news';
 }
 
 function refreshNews() {
   var btn = $('newsRefreshBtn');
   if (btn.className.indexOf('loading') !== -1) return;
   btn.className = 'mini-refresh loading';
-  for (var i = 0; i < feedState.length; i++) {
-    feedState[i].items = null;
-    feedState[i].err = false;
-  }
-  renderNewsProgressive();
-  fetchNews();
+  fetchNews(); // 直接重新讀取 JSON
+  // fetchNews 完成後會自動移除 loading 狀態（在 xhrGet 的回調中處理）
 }
 
 /* ---------- Stocks ---------- */
