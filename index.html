@@ -65,7 +65,6 @@ a { color: inherit; text-decoration: none; }
 @-webkit-keyframes spin { from { -webkit-transform: rotate(0deg); } to { -webkit-transform: rotate(360deg); } }
 @keyframes spin { from { -webkit-transform: rotate(0deg); } to { -webkit-transform: rotate(360deg); } }
 
-/* World clock slim bar */
 .world-bar {
   -webkit-flex-shrink: 0; flex-shrink: 0;
   display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
@@ -347,16 +346,20 @@ a { color: inherit; text-decoration: none; }
   border-radius: 6px; padding: 3px 6px; font-size: 0.95em;
   -webkit-appearance: none; font-family: inherit;
 }
-.music-links { display: -webkit-flex; display: flex; padding-top: 6px; border-top: 1px solid #1c2432; }
+.music-links {
+  display: -webkit-flex; display: flex;
+  -webkit-flex-wrap: wrap; flex-wrap: wrap;
+  padding-top: 6px; border-top: 1px solid #1c2432;
+}
 .music-link {
-  -webkit-flex: 1; flex: 1; text-align: center; padding: 6px 3px;
+  -webkit-flex: 1 1 44%; flex: 1 1 44%;
+  text-align: center; padding: 6px 3px;
   font-size: 0.78em; color: #9aa7b8;
   background: #1c2331; border: 1px solid #303a4d; border-radius: 6px;
-  margin-right: 5px;
+  margin: 0 3px 4px 3px;
 }
-.music-link:last-child { margin-right: 0; }
 .music-link:active { background: #2a3446; color: #fff; }
-.music-help { font-size: 0.75em; color: #647084; margin-top: 5px; line-height: 1.35; }
+.music-help { font-size: 0.75em; color: #647084; margin-top: 4px; line-height: 1.35; }
 
 /* Currency */
 .card-currency { -webkit-flex: 1 1 100%; flex: 1 1 100%; min-height: 76px; }
@@ -477,7 +480,6 @@ a { color: inherit; text-decoration: none; }
 }
 .modal-add button:active { background: #388bfd; }
 
-/* Weather modal content */
 .forecast-list { padding: 10px 16px 14px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .forecast-row {
   display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
@@ -490,7 +492,6 @@ a { color: inherit; text-decoration: none; }
 .forecast-temp { color: #f0f6fc; font-weight: 600; width: 78px; text-align: right; font-size: 0.92em; }
 .forecast-rain { width: 64px; text-align: right; color: #6cb2ff; font-size: 0.88em; }
 
-/* News modal content */
 .news-modal-body { padding: 14px 16px 16px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .news-modal-meta { font-size: 0.82em; color: #8b98ab; margin-bottom: 8px; }
 .news-modal-summary {
@@ -524,7 +525,6 @@ a { color: inherit; text-decoration: none; }
 .btn-primary { background: #1f6feb; border: 1px solid #1f6feb; color: #fff; }
 .btn-secondary { background: #1c2331; border: 1px solid #303a4d; color: #c9d1d9; }
 
-/* Night dim overlay */
 #nightOverlay {
   display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
   background: rgba(0,0,0,0.58); z-index: 2000;
@@ -674,10 +674,11 @@ a { color: inherit; text-decoration: none; }
     <audio id="audioPlayer" preload="none"></audio>
     <div class="music-links">
       <a class="music-link" href="https://www.881903.com/live/903" target="_blank">903 商台 ↗</a>
+      <a class="music-link" href="https://hksmedia.com/zh-Hant/audio" target="_blank">HKS Media ↗</a>
       <a class="music-link" href="https://open.spotify.com" target="_blank">Spotify ↗</a>
       <a class="music-link" href="https://music.youtube.com" target="_blank">YouTube Music ↗</a>
     </div>
-    <div class="music-help" id="musicHelp">SomaFM / RTHK 可直接播放；903 / Spotify / YouTube Music 需另開。</div>
+    <div class="music-help" id="musicHelp">SomaFM / RTHK 可直接播放；903 / HKS Media / Spotify / YouTube Music 需另開。</div>
   </div>
 
   <!-- Currency Snapshot -->
@@ -868,7 +869,7 @@ window.ononline = updateOnlineStatus;
 window.onoffline = updateOnlineStatus;
 updateOnlineStatus();
 
-/* ---------- DST helpers (ES5, no Intl dependency) ---------- */
+/* ---------- DST helpers ---------- */
 function getUSOffsetHours(date) {
   var y = date.getUTCFullYear();
   var mar1 = new Date(Date.UTC(y, 2, 1));
@@ -906,8 +907,6 @@ function dateDiffLabel(localDate, targetUTCDateObj) {
   if (diff > 1) return '+' + diff + '日';
   return diff + '日';
 }
-
-/* ---------- World clock update ---------- */
 function updateWorldClock() {
   var now = new Date();
   var utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
@@ -922,7 +921,6 @@ function updateWorldClock() {
 /* ---------- Night dim overlay ---------- */
 var nightManual = false;
 var nightWakeUntil = 0;
-var nightAutoWasOn = false;
 function isNightHours() {
   var h = new Date().getHours();
   return (h >= 22 || h < 7);
@@ -931,14 +929,8 @@ function updateNightOverlay() {
   var overlay = $('nightOverlay');
   if (!overlay) return;
   var shouldDim = nightManual || isNightHours();
-  if (!shouldDim) {
-    overlay.className = '';
-    return;
-  }
-  if (Date.now() < nightWakeUntil) {
-    overlay.className = '';
-    return;
-  }
+  if (!shouldDim) { overlay.className = ''; return; }
+  if (Date.now() < nightWakeUntil) { overlay.className = ''; return; }
   overlay.className = 'show';
 }
 function wakeNightOverlay() {
@@ -975,7 +967,7 @@ function updateClock() {
 }
 setInterval(updateClock, 1000);
 
-/* ---------- Calendar Events ---------- */
+/* ---------- Calendar ---------- */
 var EVENTS_KEY = 'ipad_calendar_events';
 var viewYear = null, viewMonth = null, currentModalDate = null;
 
@@ -1263,15 +1255,16 @@ function importData() {
   }
 }
 
-/* ---------- Music ---------- */
+/* ---------- Music (已移除 903 HLS；保留 SomaFM + RTHK 直連) ---------- */
 var playlist = [
   { id: 'groovesalad', title: 'Groove Salad',  artist: 'SomaFM Chill',   src: 'http://ice1.somafm.com/groovesalad-128-mp3', type: 'somafm' },
   { id: 'lush',        title: 'Lush',          artist: 'SomaFM Vocals',  src: 'http://ice1.somafm.com/lush-128-mp3', type: 'somafm' },
   { id: 'secretagent', title: 'Secret Agent',  artist: 'SomaFM Lounge',  src: 'http://ice1.somafm.com/secretagent-128-mp3', type: 'somafm' },
   { id: 'rthk1',       title: 'RTHK 第一台',   artist: 'RTHK',           src: 'http://stm.rthk.hk/radio1', type: 'radio' },
   { id: 'rthk2',       title: 'RTHK 第二台',   artist: 'RTHK',           src: 'http://stm.rthk.hk/radio2', type: 'radio' },
-  { id: 'rthk31',      title: 'RTHK 31',       artist: 'RTHK',           src: 'http://stm.rthk.hk/radio31', type: 'radio' },
-  { id: 'cr903',       title: '903 商台 HLS',  artist: '商業電台',        src: 'https://w01.881903.com/edge-ts/903hd/playlist.m3u8', type: 'hls' }
+  { id: 'rthk3',       title: 'RTHK 第三台',   artist: 'RTHK',           src: 'http://stm.rthk.hk/radio3', type: 'radio' },
+  { id: 'rthk5',       title: 'RTHK 第五台',   artist: 'RTHK',           src: 'http://stm.rthk.hk/radio5', type: 'radio' },
+  { id: 'rthk31',      title: 'RTHK 31',       artist: 'RTHK',           src: 'http://stm.rthk.hk/radio31', type: 'radio' }
 ];
 var currentTrack = 0;
 var audio = $('audioPlayer');
@@ -1391,7 +1384,6 @@ function weatherCodeToText(code) {
   if (code >= 95) return '雷暴';
   return '多雲';
 }
-
 function saveWeatherCache(data) {
   try { localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: data })); } catch (e) {}
 }
@@ -1443,7 +1435,6 @@ function renderWeatherForecast() {
   var cur = lastWeatherData.current || lastWeatherData.current_weather || {};
   var days = ['日','一','二','三','四','五','六'];
   var html = '';
-  // Current summary
   var curParts = [];
   if (cur.temperature_2m !== undefined) curParts.push('現在 ' + Math.round(cur.temperature_2m) + '°C');
   if (cur.apparent_temperature !== undefined) curParts.push('體感 ' + Math.round(cur.apparent_temperature) + '°');
@@ -1502,7 +1493,7 @@ function fetchHkoWarning() {
   }, 8000);
 }
 
-/* ---------- News (with summary modal) ---------- */
+/* ---------- News ---------- */
 var newsDone = false;
 var NEWS_CACHE_KEY = 'ipad_news_json_cache_v4';
 var flatNewsItems = [];
@@ -1605,7 +1596,7 @@ function refreshNews() {
   fetchNews();
 }
 
-/* ---------- Currency Snapshot (HKD pairs via Yahoo) ---------- */
+/* ---------- Currency Snapshot ---------- */
 var currencyDefs = [
   { ticker: 'HKD=X',     label: 'USD/HKD (HKD=X)' },
   { ticker: 'USDHKD=X',  label: 'USDHKD' },
@@ -1795,7 +1786,6 @@ function updateStockTimestamp() {
   tag.className = 'meta-tag info show';
 }
 
-/* Market countdown helpers */
 function pad3(n) { return n < 10 ? '00' + n : (n < 100 ? '0' + n : '' + n); }
 function formatCountdown(ms) {
   if (ms < 0) ms = 0;
@@ -1814,28 +1804,19 @@ function computeMarketStatus(market) {
     var dow = hk.getUTCDay();
     var hh = hk.getUTCHours(), mm = hk.getUTCMinutes(), ss = hk.getUTCSeconds();
     var cur = hh * 3600 + mm * 60 + ss;
-    var open1 = 9 * 3600 + 30 * 60; // 09:30
-    var close1 = 12 * 3600;         // 12:00
-    var open2 = 13 * 3600;          // 13:00
-    var close2 = 16 * 3600;         // 16:00
+    var open1 = 9 * 3600 + 30 * 60;
+    var close1 = 12 * 3600;
+    var open2 = 13 * 3600;
+    var close2 = 16 * 3600;
     if (dow === 0 || dow === 6) {
       var daysToMon = (dow === 0) ? 1 : 2;
       var target = hkMs - cur * 1000 + daysToMon * 86400000 + open1 * 1000;
       return { open: false, text: '休市 · 距開市 ' + formatCountdown(target - hkMs) };
     }
-    if (cur < open1) {
-      return { open: false, text: '休市 · 距開市 ' + formatCountdown(open1 * 1000 - cur * 1000) };
-    }
-    if (cur >= open1 && cur < close1) {
-      return { open: true, text: '開市中 · 距午休 ' + formatCountdown(close1 * 1000 - cur * 1000) };
-    }
-    if (cur >= close1 && cur < open2) {
-      return { open: false, text: '午休 · 距開市 ' + formatCountdown(open2 * 1000 - cur * 1000) };
-    }
-    if (cur >= open2 && cur < close2) {
-      return { open: true, text: '開市中 · 距收市 ' + formatCountdown(close2 * 1000 - cur * 1000) };
-    }
-    // after close
+    if (cur < open1) return { open: false, text: '休市 · 距開市 ' + formatCountdown(open1 * 1000 - cur * 1000) };
+    if (cur >= open1 && cur < close1) return { open: true, text: '開市中 · 距午休 ' + formatCountdown(close1 * 1000 - cur * 1000) };
+    if (cur >= close1 && cur < open2) return { open: false, text: '午休 · 距開市 ' + formatCountdown(open2 * 1000 - cur * 1000) };
+    if (cur >= open2 && cur < close2) return { open: true, text: '開市中 · 距收市 ' + formatCountdown(close2 * 1000 - cur * 1000) };
     var nextDays = (dow === 5) ? 3 : 1;
     var nextOpen = hkMs - cur * 1000 + nextDays * 86400000 + open1 * 1000;
     return { open: false, text: '休市 · 距開市 ' + formatCountdown(nextOpen - hkMs) };
@@ -1854,12 +1835,8 @@ function computeMarketStatus(market) {
       var targetU = etMs - curU * 1000 + daysToMonU * 86400000 + openU * 1000;
       return { open: false, text: '休市 · 距開市 ' + formatCountdown(targetU - etMs) };
     }
-    if (curU < openU) {
-      return { open: false, text: '休市 · 距開市 ' + formatCountdown(openU * 1000 - curU * 1000) };
-    }
-    if (curU >= openU && curU < closeU) {
-      return { open: true, text: '開市中 · 距收市 ' + formatCountdown(closeU * 1000 - curU * 1000) };
-    }
+    if (curU < openU) return { open: false, text: '休市 · 距開市 ' + formatCountdown(openU * 1000 - curU * 1000) };
+    if (curU >= openU && curU < closeU) return { open: true, text: '開市中 · 距收市 ' + formatCountdown(closeU * 1000 - curU * 1000) };
     var nextDaysU = (dowU === 5) ? 3 : 1;
     var nextOpenU = etMs - curU * 1000 + nextDaysU * 86400000 + openU * 1000;
     return { open: false, text: '休市 · 距開市 ' + formatCountdown(nextOpenU - etMs) };
