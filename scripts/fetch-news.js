@@ -3,9 +3,9 @@ const fs = require('fs');
 const path = require('path');
 
 const feeds = [
-  { category: '港聞',     url: 'https://rthk9.rthk.hk/rthk/news/rss/c_expressnews_clocal.xml' },
-  { category: '財經',     url: 'https://rthk9.rthk.hk/rthk/news/rss/c_expressnews_cfinance.xml' },
-  { category: '國際',     url: 'https://rthk9.rthk.hk/rthk/news/rss/c_expressnews_cinternational.xml' },
+  { category: '港聞',     url: 'https://rthk.hk/rthk/news/rss/c_expressnews_clocal.xml' },
+  { category: '財經',     url: 'https://rthk.hk/rthk/news/rss/c_expressnews_cfinance.xml' },
+  { category: '國際',     url: 'https://rthk.hk/rthk/news/rss/c_expressnews_cinternational.xml' },
   { category: '財經地產', url: 'https://www.hket.com/rss/finance' }
 ];
 
