@@ -6,7 +6,8 @@ const feeds = [
   { category: '港聞',     url: 'https://rthk.hk/rthk/news/rss/c_expressnews_clocal.xml' },
   { category: '財經',     url: 'https://rthk.hk/rthk/news/rss/c_expressnews_cfinance.xml' },
   { category: '國際',     url: 'https://rthk.hk/rthk/news/rss/c_expressnews_cinternational.xml' },
-  { category: '財經地產', url: 'https://www.hket.com/rss/finance' }
+  { category: '財經地產', type: 'hk01api', url: 'https://web-data.api.hk01.com/v2/feed/category/0?bucketId=00000' } 
+
 ];
 
 const parser = new Parser({
