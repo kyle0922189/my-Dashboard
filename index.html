@@ -1697,4 +1697,300 @@ var stockSections = [
     { code: 'usGOOG', name: 'Google' }, { code: 'usSPCX', name: 'SpaceX' },
     { code: 'usMU', name: 'MU' }, { code: 'usTSM', name: 'TSM' },
     { code: 'usMP', name: 'MP' }, { code: 'usMCD', name: 'MCD' },
-    { code: 'us
+    { code: 'usPM', name: 'PM' }, { code: 'usINTC', name: 'INTC' },
+    { code: 'usIBB', name: 'IBB' }, { code: 'btcusd', name: 'Bitcoin', yahoo: 'BTC-USD' }
+  ]},
+  { title: '港股', marketType: 'hk', items: [
+    { code: 'hk00700', name: '騰訊 700' }, { code: 'hk00388', name: '港交所 388' },
+    { code: 'hk03750', name: '寧德 3750' }, { code: 'hk03690', name: '美團 3690' },
+    { code: 'hk00981', name: '中芯 981' }, { code: 'hk01548', name: '金斯瑞 1548' },
+    { code: 'hk03081', name: '價值黃金 3081' }
+  ]}
+];
+var STOCK_CACHE_KEY = 'ipad_stocks_cache_v3';
+var stocksDone = false;
+var yahooCache = {};
+
+function allStockCodes() {
+  var out = [];
+  for (var i = 0; i < stockSections.length; i++)
+    for (var j = 0; j < stockSections[i].items.length; j++) out.push(stockSections[i].items[j].code);
+  return out;
+}
+function loadStockCache() {
+  try {
+    var s = localStorage.getItem(STOCK_CACHE_KEY);
+    if (!s) return null;
+    var c = JSON.parse(s);
+    if (!c || !c.raw) return null;
+    for (var code in c.raw) if (c.raw.hasOwnProperty(code)) window['v_' + code] = c.raw[code];
+    if (c.yahoo) yahooCache = c.yahoo;
+    return c;
+  } catch (e) { return null; }
+}
+function saveStockCache() {
+  var raw = {}, codes = allStockCodes(), count = 0;
+  for (var i = 0; i < codes.length; i++) {
+    var k = 'v_' + codes[i];
+    if (window[k]) { raw[codes[i]] = window[k]; count++; }
+  }
+  if (!count) return;
+  try { localStorage.setItem(STOCK_CACHE_KEY, JSON.stringify({ ts: Date.now(), raw: raw, yahoo: yahooCache })); } catch (e) {}
+}
+function fetchStocks() {
+  stocksDone = false;
+  var codes = allStockCodes();
+  var loaded = false;
+  var s = document.createElement('script');
+  s.charset = 'gbk';
+  s.src = 'https://qt.gtimg.cn/q=' + codes.join(',');
+  s.onload = s.onerror = function() {
+    if (loaded) return; loaded = true;
+    saveStockCache(); renderStocks(); updateStockTimestamp(); fetchYahooFallback();
+  };
+  document.head.appendChild(s);
+  setTimeout(function() {
+    if (loaded) return; loaded = true;
+    renderStocks(); updateStockTimestamp(); fetchYahooFallback();
+  }, CONFIG.stockTimeoutMs);
+}
+function fetchYahooFallback() {
+  var pending = 0, targets = [];
+  for (var s = 0; s < stockSections.length; s++) {
+    var items = stockSections[s].items;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (!it.yahoo) continue;
+      var raw = window['v_' + it.code], hasGood = false;
+      if (raw && typeof raw === 'string') {
+        var parts = raw.split('~');
+        if (parts.length > 32 && !isNaN(parseFloat(parts[3]))) hasGood = true;
+      }
+      if (!hasGood) targets.push(it);
+    }
+  }
+  if (!targets.length) { stocksDone = true; checkAllDone(); return; }
+  pending = targets.length;
+  for (var t = 0; t < targets.length; t++) {
+    (function(item) {
+      var url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + item.yahoo + '?interval=1d&range=1d';
+      fetchJsonViaWorker(url, function(err, json) {
+        if (!err && json && json.chart && json.chart.result && json.chart.result[0]) {
+          var meta = json.chart.result[0].meta;
+          var price = meta.regularMarketPrice;
+          var prev = meta.chartPreviousClose || meta.previousClose;
+          if (price !== undefined && prev !== undefined && prev !== 0) {
+            yahooCache[item.code] = { price: price, pct: ((price - prev) / prev) * 100 };
+          }
+        }
+        pending--;
+        if (pending === 0) { saveStockCache(); renderStocks(); stocksDone = true; checkAllDone(); }
+      }, 8000);
+    })(targets[t]);
+  }
+}
+function updateStockTimestamp() {
+  var tag = $('stockUpdatedTag');
+  tag.textContent = '更新於 ' + nowTimeStr();
+  tag.className = 'meta-tag info show';
+}
+
+/* Market countdown helpers */
+function pad3(n) { return n < 10 ? '00' + n : (n < 100 ? '0' + n : '' + n); }
+function formatCountdown(ms) {
+  if (ms < 0) ms = 0;
+  var totalSec = Math.floor(ms / 1000);
+  var h = Math.floor(totalSec / 3600);
+  var m = Math.floor((totalSec % 3600) / 60);
+  var s = totalSec % 60;
+  return (h > 0 ? h + ':' : '') + pad2(m) + ':' + pad2(s);
+}
+function computeMarketStatus(market) {
+  var now = new Date();
+  var utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+  if (market === 'hk') {
+    var hkMs = utcMs + 8 * 3600000;
+    var hk = new Date(hkMs);
+    var dow = hk.getUTCDay();
+    var hh = hk.getUTCHours(), mm = hk.getUTCMinutes(), ss = hk.getUTCSeconds();
+    var cur = hh * 3600 + mm * 60 + ss;
+    var open1 = 9 * 3600 + 30 * 60; // 09:30
+    var close1 = 12 * 3600;         // 12:00
+    var open2 = 13 * 3600;          // 13:00
+    var close2 = 16 * 3600;         // 16:00
+    if (dow === 0 || dow === 6) {
+      var daysToMon = (dow === 0) ? 1 : 2;
+      var target = hkMs - cur * 1000 + daysToMon * 86400000 + open1 * 1000;
+      return { open: false, text: '休市 · 距開市 ' + formatCountdown(target - hkMs) };
+    }
+    if (cur < open1) {
+      return { open: false, text: '休市 · 距開市 ' + formatCountdown(open1 * 1000 - cur * 1000) };
+    }
+    if (cur >= open1 && cur < close1) {
+      return { open: true, text: '開市中 · 距午休 ' + formatCountdown(close1 * 1000 - cur * 1000) };
+    }
+    if (cur >= close1 && cur < open2) {
+      return { open: false, text: '午休 · 距開市 ' + formatCountdown(open2 * 1000 - cur * 1000) };
+    }
+    if (cur >= open2 && cur < close2) {
+      return { open: true, text: '開市中 · 距收市 ' + formatCountdown(close2 * 1000 - cur * 1000) };
+    }
+    // after close
+    var nextDays = (dow === 5) ? 3 : 1;
+    var nextOpen = hkMs - cur * 1000 + nextDays * 86400000 + open1 * 1000;
+    return { open: false, text: '休市 · 距開市 ' + formatCountdown(nextOpen - hkMs) };
+  }
+  if (market === 'us') {
+    var off = getUSOffsetHours(now);
+    var etMs = utcMs + off * 3600000;
+    var et = new Date(etMs);
+    var dowU = et.getUTCDay();
+    var hhU = et.getUTCHours(), mmU = et.getUTCMinutes(), ssU = et.getUTCSeconds();
+    var curU = hhU * 3600 + mmU * 60 + ssU;
+    var openU = 9 * 3600 + 30 * 60;
+    var closeU = 16 * 3600;
+    if (dowU === 0 || dowU === 6) {
+      var daysToMonU = (dowU === 0) ? 1 : 2;
+      var targetU = etMs - curU * 1000 + daysToMonU * 86400000 + openU * 1000;
+      return { open: false, text: '休市 · 距開市 ' + formatCountdown(targetU - etMs) };
+    }
+    if (curU < openU) {
+      return { open: false, text: '休市 · 距開市 ' + formatCountdown(openU * 1000 - curU * 1000) };
+    }
+    if (curU >= openU && curU < closeU) {
+      return { open: true, text: '開市中 · 距收市 ' + formatCountdown(closeU * 1000 - curU * 1000) };
+    }
+    var nextDaysU = (dowU === 5) ? 3 : 1;
+    var nextOpenU = etMs - curU * 1000 + nextDaysU * 86400000 + openU * 1000;
+    return { open: false, text: '休市 · 距開市 ' + formatCountdown(nextOpenU - etMs) };
+  }
+  return { open: false, text: '' };
+}
+function updateMarketCountdowns() {
+  var hkEl = $('mkStatusHk');
+  if (hkEl) {
+    var hk = computeMarketStatus('hk');
+    hkEl.textContent = hk.text;
+    hkEl.className = 'market-status ' + (hk.open ? 'open' : 'closed');
+  }
+  var usEl = $('mkStatusUs');
+  if (usEl) {
+    var us = computeMarketStatus('us');
+    usEl.textContent = us.text;
+    usEl.className = 'market-status ' + (us.open ? 'open' : 'closed');
+  }
+}
+
+function renderStocks() {
+  var container = $('stockList'), html = '';
+  for (var s = 0; s < stockSections.length; s++) {
+    var sec = stockSections[s];
+    html += '<div class="stock-section"><div class="stock-section-title">' + sec.title;
+    if (sec.marketType === 'hk') {
+      html += '<span class="market-status closed" id="mkStatusHk">計算中...</span>';
+    } else if (sec.marketType === 'us') {
+      html += '<span class="market-status closed" id="mkStatusUs">計算中...</span>';
+    }
+    html += '</div><div class="stock-grid">';
+    for (var i = 0; i < sec.items.length; i++) {
+      var item = sec.items[i];
+      var raw = window['v_' + item.code];
+      var priceStr = '--', display = 'N/A', cls = 'stock-change na';
+      if (raw && typeof raw === 'string') {
+        var parts = raw.split('~');
+        if (parts.length > 32) {
+          var pNum = parseFloat(parts[3]);
+          if (!isNaN(pNum)) priceStr = formatNum(pNum);
+          var pctNum = parseFloat(parts[32]);
+          if (!isNaN(pctNum)) {
+            if (pctNum > 0) { cls = 'stock-change up'; display = '↑' + Math.abs(pctNum).toFixed(2) + '%'; }
+            else if (pctNum < 0) { cls = 'stock-change down'; display = '↓' + Math.abs(pctNum).toFixed(2) + '%'; }
+            else { cls = 'stock-change flat'; display = '0.00%'; }
+          }
+        }
+      }
+      if (cls === 'stock-change na' && yahooCache[item.code]) {
+        var y = yahooCache[item.code];
+        priceStr = formatNum(y.price);
+        if (y.pct > 0) { cls = 'stock-change up'; display = '↑' + Math.abs(y.pct).toFixed(2) + '%'; }
+        else if (y.pct < 0) { cls = 'stock-change down'; display = '↓' + Math.abs(y.pct).toFixed(2) + '%'; }
+        else { cls = 'stock-change flat'; display = '0.00%'; }
+      }
+      if (item.code === 'usSPCX' && cls === 'stock-change na') display = '未上市';
+      html += '<div class="stock-item">' +
+        '<span class="stock-name">' + item.name + '</span>' +
+        '<span class="stock-price">' + priceStr + '</span>' +
+        '<span class="' + cls + '">' + display + '</span></div>';
+    }
+    html += '</div></div>';
+  }
+  container.innerHTML = html;
+  updateMarketCountdowns();
+}
+
+/* ---------- Refresh Coordination ---------- */
+var nextRefreshAt = Date.now() + CONFIG.refreshMinutes * 60 * 1000;
+function checkAllDone() {
+  if (stocksDone && newsDone) {
+    $('refreshBtn').className = 'refresh-btn';
+    $('statusLeft').textContent = '上次更新 ' + nowTimeStr();
+  }
+}
+function updateCountdown() {
+  var rem = Math.max(0, nextRefreshAt - Date.now());
+  var min = Math.floor(rem / 60000);
+  var sec = Math.floor((rem % 60000) / 1000);
+  $('statusRight').textContent = '下次更新 ' + pad2(min) + ':' + pad2(sec);
+}
+function refreshAll() {
+  $('refreshBtn').className = 'refresh-btn loading';
+  $('statusLeft').textContent = '更新中...';
+  fetchNews();
+  fetchStocks();
+  fetchWeather();
+  fetchHkoWarning();
+  fetchCurrencyRates();
+  renderCalendar();
+  nextRefreshAt = Date.now() + CONFIG.refreshMinutes * 60 * 1000;
+}
+
+/* ---------- Boot ---------- */
+setInterval(updateCountdown, 1000);
+setInterval(refreshAll, CONFIG.refreshMinutes * 60 * 1000);
+updateClock();
+loadReminders();
+renderStations();
+loadTrack(0);
+updateCountdown();
+renderCalendar();
+
+var hasCache = false;
+var nc = loadNewsCache();
+if (nc && nc.items && nc.items.length) {
+  renderNewsFromJson(nc.items);
+  updateNewsTimestamp(nc.updatedAt);
+  hasCache = true;
+}
+var sc = loadStockCache();
+if (sc) { renderStocks(); hasCache = true; }
+var wc = loadWeatherCache();
+if (wc) { applyWeatherData(wc); }
+var cc = loadCurrencyCache();
+if (cc) {
+  renderCurrency();
+  if (cc.ts) {
+    var fxTag = $('fxUpdatedTag');
+    var dcc = new Date(cc.ts);
+    fxTag.textContent = '更新於 ' + pad2(dcc.getHours()) + ':' + pad2(dcc.getMinutes());
+    fxTag.className = 'meta-tag info show';
+  }
+}
+if (hasCache) {
+  $('newsCacheTag').className = 'meta-tag show';
+  $('stockCacheTag').className = 'meta-tag show';
+  $('statusLeft').textContent = '顯示快取 · 更新中...';
+}
+refreshAll();
+</script>
+</body>
+</html>
