@@ -438,10 +438,11 @@ a { color: inherit; text-decoration: none; }
     </div>
     <div class="music-stations" id="musicStations"></div>
     <div class="music-links">
+      <a class="music-link" href="https://www.881903.com/live/903" target="_blank">903 商台 ↗</a>
       <a class="music-link" href="https://open.spotify.com" target="_blank">Spotify ↗</a>
       <a class="music-link" href="https://music.youtube.com" target="_blank">YouTube Music ↗</a>
     </div>
-    <div class="music-help">電台為直連 MP3 串流，可直接播放。Spotify / YouTube Music 需用 App，點連結會另開。</div>
+    <div class="music-help">三個 SomaFM 電台可直接播放。903 商台 / Spotify / YouTube Music 需另開 App 或瀏覽器，點連結會另開。</div>
   </div>
 
   <!-- ===== Markets (bottom) ===== -->
@@ -483,7 +484,6 @@ a { color: inherit; text-decoration: none; }
    ============================================================ */
 
 var CONFIG = {
-  /* ★ 天氣代理 — 已填入你的 Cloudflare Worker */
   weatherProxy: 'https://calm-wildflower-49bf.lwkyle.workers.dev/?url=',
   weather: { lat: 22.3193, lon: 114.1694, city: 'Hong Kong' },
   refreshMinutes: 15,
@@ -527,34 +527,6 @@ function xhrGet(url, cb, timeoutMs) {
   xhr.ontimeout = function() { finish('timeout'); };
   xhr.onerror = function() { finish('network'); };
   try { xhr.send(); } catch (e) { finish('send err'); }
-}
-
-/* ---------- Multi-proxy race ---------- */
-var PROXIES = [
-  function(u) { return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); },
-  function(u) { return 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u); }
-];
-function fetchViaProxyRace(targetUrl, cb, timeoutMs) {
-  var done = false;
-  var failed = 0;
-  var total = PROXIES.length;
-  function finish(err, data) {
-    if (done) return;
-    done = true;
-    cb(err, data);
-  }
-  for (var i = 0; i < PROXIES.length; i++) {
-    (function(proxyFn) {
-      xhrGet(proxyFn(targetUrl), function(err, data) {
-        if (!err && data && data.length > 50) {
-          finish(null, data);
-        } else {
-          failed++;
-          if (failed === total) finish('all proxies failed');
-        }
-      }, timeoutMs || CONFIG.proxyTimeoutMs);
-    })(PROXIES[i]);
-  }
 }
 
 /* ---------- Clock ---------- */
@@ -764,14 +736,11 @@ function deleteReminder(i) {
   items.splice(i, 1); saveReminders(items); loadReminders();
 }
 
-/* ---------- Music ---------- */
+/* ---------- Music (三個 SomaFM 頻道，已驗證 iOS 9 可播) ---------- */
 var playlist = [
-  { title: 'Groove Salad',     artist: 'SomaFM', src: 'https://ice1.somafm.com/groovesalad-128-mp3' },
-  { title: 'Drone Zone',       artist: 'SomaFM', src: 'https://ice1.somafm.com/dronezone-128-mp3' },
-  { title: 'Lush',             artist: 'SomaFM', src: 'https://ice1.somafm.com/lush-128-mp3' },
-  { title: 'Beat Blender',     artist: 'SomaFM', src: 'https://ice1.somafm.com/beatblender-128-mp3' },
-  { title: 'Deep Space One',   artist: 'SomaFM', src: 'https://ice1.somafm.com/deepspaceone-128-mp3' },
-  { title: 'Underground 80s',  artist: 'SomaFM', src: 'https://ice1.somafm.com/u80s-128-mp3' }
+  { title: 'Groove Salad',   artist: 'Chill / Downtempo',  src: 'https://ice1.somafm.com/groovesalad-128-mp3' },
+  { title: 'Lush',           artist: 'Chill Vocals',       src: 'https://ice1.somafm.com/lush-128-mp3' },
+  { title: 'Secret Agent',   artist: 'Spy Jazz / Lounge',  src: 'https://ice1.somafm.com/secretagent-128-mp3' }
 ];
 var currentTrack = 0;
 var audio = $('audioPlayer');
@@ -854,223 +823,54 @@ function fetchWeather() {
   }, 8000);
 }
 
-/* ---------- News ---------- */
-var newsSources = [
-  {
-    name: '港聞', cls: 'news',
-    fetchers: [
-      { type: 'hk01api',  url: 'https://web-data.api.hk01.com/v2/feed/category/0?bucketId=00000' },
-      { type: 'rss',      url: 'https://rthk.hk/rthk/news/rss/c_expressnews_clocal.xml' },
-      { type: 'oncchtml', url: 'https://hk.on.cc/hk/news/index.html' }
-    ]
-  },
-  {
-    name: '財經', cls: 'finance',
-    fetchers: [
-      { type: 'rss',      url: 'https://rthk.hk/rthk/news/rss/c_expressnews_cfinance.xml' },
-      { type: 'oncchtml', url: 'https://hk.on.cc/hk/finance/index.html' }
-    ]
-  },
-  {
-    name: '國際', cls: 'world',
-    fetchers: [
-      { type: 'rss',      url: 'https://rthk.hk/rthk/news/rss/c_expressnews_cinternational.xml' },
-      { type: 'oncchtml', url: 'https://hk.on.cc/hk/china_world/index.html' }
-    ]
-  },
-  {
-    name: '娛樂', cls: 'ent',
-    fetchers: [
-      { type: 'oncchtml', url: 'https://hk.on.cc/hk/entertainment/index.html' }
-    ]
-  },
-  {
-    name: '體育', cls: 'sports',
-    fetchers: [
-      { type: 'oncchtml', url: 'https://hk.on.cc/hk/sports/index.html' }
-    ]
-  }
-];
-
-var feedState = [];
-for (var fi = 0; fi < newsSources.length; fi++) {
-  feedState.push({ name: newsSources[fi].name, cls: newsSources[fi].cls, items: null, err: false });
-}
-var newsPending = 0;
+/* ---------- News (由 GitHub Actions 生成的 ./news.json) ---------- */
 var newsDone = false;
-var NEWS_CACHE_KEY = 'ipad_news_cache_v2';
+var NEWS_CACHE_KEY = 'ipad_news_json_cache';
 
 function loadNewsCache() {
   try {
     var s = localStorage.getItem(NEWS_CACHE_KEY);
-    if (!s) return null;
-    var c = JSON.parse(s);
-    if (!c || !c.feeds || c.feeds.length !== feedState.length) return null;
-    return c;
+    return s ? JSON.parse(s) : null;
   } catch (e) { return null; }
 }
-function saveNewsCache() {
-  var feeds = [];
-  for (var i = 0; i < feedState.length; i++) feeds.push(feedState[i].items || []);
-  try {
-    localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify({ ts: Date.now(), feeds: feeds }));
-  } catch (e) {}
-}
-
-function parseRSS(xml) {
-  var items = [];
-  try {
-    var doc = new DOMParser().parseFromString(xml, 'text/xml');
-    var nodes = doc.getElementsByTagName('item');
-    for (var i = 0; i < nodes.length && i < 4; i++) {
-      var t = nodes[i].getElementsByTagName('title')[0];
-      var l = nodes[i].getElementsByTagName('link')[0];
-      if (t && l) {
-        var title = (t.textContent || t.innerText || '').trim();
-        var link = (l.textContent || l.innerText || '').trim();
-        if (title && link) items.push({ title: title, link: link });
-      }
-    }
-  } catch (e) {}
-  return items;
-}
-function parseHTML(html) {
-  var items = [];
-  var re = /<a[^>]+href="([^"]*\/hk\/bkn\/cnt\/[^"]*)"[^>]*>([\s\S]*?)<\/a>/gi;
-  var m, seen = {};
-  while ((m = re.exec(html)) !== null) {
-    var u = m[1];
-    var title = m[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-    if (title.length > 6 && title.indexOf('更多') === -1 && title.indexOf('熱門') === -1 && !seen[title]) {
-      seen[title] = true;
-      items.push({ title: title, link: u.indexOf('http') === 0 ? u : 'https://hk.on.cc' + u });
-    }
-    if (items.length >= 4) break;
-  }
-  return items;
-}
-function parseHK01API(text) {
-  var items = [];
-  try {
-    var json = JSON.parse(text);
-    var arr = json.data || json.feed || json.items || json;
-    if (arr && arr.items) arr = arr.items;
-    if (!arr || !arr.length) return items;
-    for (var i = 0; i < arr.length && i < 4; i++) {
-      var it = arr[i];
-      if (!it) continue;
-      var title = it.title || it.headline || it.name || '';
-      var link = it.url || it.link || it.permalink || '';
-      if (title && link) {
-        if (link.indexOf('http') !== 0) {
-          if (link.indexOf('/') === 0) link = 'https://www.hk01.com' + link;
-          else link = 'https://www.hk01.com/' + link;
-        }
-        items.push({ title: title, link: link });
-      }
-    }
-  } catch (e) {}
-  return items;
-}
-
-function fetchOneFetcher(fetcher, cb) {
-  if (fetcher.type === 'hk01api') {
-    fetchViaProxyRace(fetcher.url, function(err, data) {
-      if (err || !data) return cb('err');
-      var items = parseHK01API(data);
-      cb(items.length ? null : 'empty', items);
-    }, CONFIG.proxyTimeoutMs);
-  } else if (fetcher.type === 'rss') {
-    fetchViaProxyRace(fetcher.url, function(err, xml) {
-      if (err || !xml) return cb('err');
-      var items = parseRSS(xml);
-      cb(items.length ? null : 'empty', items);
-    }, CONFIG.rssTimeoutMs);
-  } else if (fetcher.type === 'oncchtml') {
-    fetchViaProxyRace(fetcher.url, function(err, html) {
-      if (err || !html) return cb('err');
-      var items = parseHTML(html);
-      cb(items.length ? null : 'empty', items);
-    }, CONFIG.proxyTimeoutMs);
-  } else {
-    cb('unknown type');
-  }
-}
-
-function fetchNewsSource(source, cb) {
-  var idx = 0;
-  function tryNext() {
-    if (idx >= source.fetchers.length) { cb('all failed'); return; }
-    var f = source.fetchers[idx];
-    idx++;
-    fetchOneFetcher(f, function(err, items) {
-      if (!err && items && items.length) cb(null, items);
-      else tryNext();
-    });
-  }
-  tryNext();
-}
-
-function renderNewsProgressive() {
-  var groups = [];
-  var pendingExists = false;
-  for (var i = 0; i < feedState.length; i++) {
-    var s = feedState[i];
-    if (s.items && s.items.length) {
-      groups.push({ name: s.name, cls: s.cls, items: s.items });
-    } else if (s.items === null) {
-      pendingExists = true;
-    }
-  }
-  if (!groups.length) {
-    $('newsList').innerHTML = '<div class="news-col"><div class="news-empty">' +
-      (pendingExists ? '載入新聞中...' : '未能獲取新聞，請稍後手動刷新') + '</div></div>';
-    return;
-  }
-  var half = Math.ceil(groups.length / 2);
-  var leftGroups = groups.slice(0, half);
-  var rightGroups = groups.slice(half);
-  function renderCol(gs) {
-    var h = '';
-    for (var i = 0; i < gs.length; i++) {
-      var g = gs[i];
-      for (var j = 0; j < g.items.length; j++) {
-        h += '<div class="news-item">' +
-          '<span class="news-cat cat-' + g.cls + '">' + g.name + '</span>' +
-          '<a href="' + esc(g.items[j].link) + '" target="_blank">' + esc(g.items[j].title) + '</a>' +
-          '</div>';
-      }
-    }
-    return h;
-  }
-  $('newsList').innerHTML =
-    '<div class="news-col">' + renderCol(leftGroups) + '</div>' +
-    '<div class="news-col">' + renderCol(rightGroups) + '</div>';
+function saveNewsCache(items) {
+  try { localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify({ ts: Date.now(), items: items })); } catch (e) {}
 }
 
 function fetchNews() {
-  var newsJsonUrl = './news.json'; // 如果 Pages 從 docs/ 發布，改為 './docs/news.json' 或直接 './news.json' 取決於實際路徑
+  newsDone = false;
+  var urls = ['./news.json', './docs/news.json'];
+  var idx = 0;
 
-  xhrGet(newsJsonUrl, function(err, data) {
-    $('newsRefreshBtn').className = 'mini-refresh'; // 無論成功失敗都停止轉圈
-  // ... 其餘邏輯
-}, 8000);
-    if (err) {
-      // 如果 JSON 讀取失敗，保留舊的快取內容（如果有）
-      console.warn('News JSON fetch failed:', err);
-      return;
-    }
-    try {
-      var json = JSON.parse(data);
-      var items = json.items || [];
-      renderNewsFromJson(items);
-      $('newsCacheTag').className = 'cache-tag'; // 隱藏快取標籤
+  function finish() {
+    $('newsRefreshBtn').className = 'mini-refresh';
+  }
+
+  function tryNext() {
+    if (idx >= urls.length) {
+      $('newsList').innerHTML = '<div class="news-col"><div class="news-empty">未能獲取新聞 — 請確認 GitHub Actions 已生成 news.json</div></div>';
+      finish();
       newsDone = true;
       checkAllDone();
-    } catch (e) {
-      console.error('News JSON parse error:', e);
+      return;
     }
-  }, 8000);
+    var url = urls[idx]; idx++;
+    xhrGet(url, function(err, data) {
+      if (err || !data) { tryNext(); return; }
+      try {
+        var json = JSON.parse(data);
+        var items = json.items || [];
+        if (!items.length) { tryNext(); return; }
+        renderNewsFromJson(items);
+        saveNewsCache(items);
+        $('newsCacheTag').className = 'cache-tag';
+        finish();
+        newsDone = true;
+        checkAllDone();
+      } catch (e) { tryNext(); }
+    }, 8000);
+  }
+  tryNext();
 }
 
 function renderNewsFromJson(items) {
@@ -1078,8 +878,6 @@ function renderNewsFromJson(items) {
     $('newsList').innerHTML = '<div class="news-col"><div class="news-empty">暫無新聞</div></div>';
     return;
   }
-
-  // 按 category 分組
   var groups = [];
   var seen = {};
   for (var i = 0; i < items.length; i++) {
@@ -1091,12 +889,9 @@ function renderNewsFromJson(items) {
     }
     seen[cat].items.push({ title: it.title, link: it.link });
   }
-
-  // 兩欄渲染
   var half = Math.ceil(groups.length / 2);
   var left = groups.slice(0, half);
   var right = groups.slice(half);
-
   function renderCol(gs) {
     var h = '';
     for (var i = 0; i < gs.length; i++) {
@@ -1110,7 +905,6 @@ function renderNewsFromJson(items) {
     }
     return h;
   }
-
   $('newsList').innerHTML =
     '<div class="news-col">' + renderCol(left) + '</div>' +
     '<div class="news-col">' + renderCol(right) + '</div>';
@@ -1119,8 +913,10 @@ function renderNewsFromJson(items) {
 function categoryToClass(cat) {
   if (cat.indexOf('港聞') !== -1) return 'news';
   if (cat.indexOf('財經') !== -1) return 'finance';
-  if (cat.indexOf('國際') !== -1) return 'world';
   if (cat.indexOf('地產') !== -1) return 'finance';
+  if (cat.indexOf('國際') !== -1) return 'world';
+  if (cat.indexOf('娛樂') !== -1) return 'ent';
+  if (cat.indexOf('體育') !== -1) return 'sports';
   return 'news';
 }
 
@@ -1128,8 +924,7 @@ function refreshNews() {
   var btn = $('newsRefreshBtn');
   if (btn.className.indexOf('loading') !== -1) return;
   btn.className = 'mini-refresh loading';
-  fetchNews(); // 直接重新讀取 JSON
-  // fetchNews 完成後會自動移除 loading 狀態（在 xhrGet 的回調中處理）
+  fetchNews();
 }
 
 /* ---------- Stocks ---------- */
@@ -1323,13 +1118,8 @@ renderCalendar();
 
 var hasCache = false;
 var nc = loadNewsCache();
-if (nc) {
-  for (var ni = 0; ni < feedState.length; ni++) {
-    if (nc.feeds[ni] && nc.feeds[ni].length) {
-      feedState[ni].items = nc.feeds[ni];
-    }
-  }
-  renderNewsProgressive();
+if (nc && nc.items && nc.items.length) {
+  renderNewsFromJson(nc.items);
   hasCache = true;
 }
 var sc = loadStockCache();
