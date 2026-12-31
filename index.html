@@ -803,10 +803,9 @@ a { color: inherit; text-decoration: none; }
 
 var CONFIG = {
   weatherProxy: 'https://calm-wildflower-49bf.lwkyle.workers.dev/?url=',
-  /* ★ ICS 代理：填入你的 ics-proxy Worker 網址（結尾要帶 /） */
-  icsProxy: 'https://ics-proxy.你的子域.workers.dev/',
-  /* 方法 B（推薦）：Worker 環境變數已設 ICS_URL，這裡留空 */
-  /* 方法 A：把 Google Calendar 私人 ICS 連結貼在下面 */
+  /* ★ 做法 B：填入你的 ICS Worker 網址（結尾要有 /） */
+  icsProxy: 'https://ics-proxy.lwkyle.workers.dev/',
+  /* 做法 B：ICS 連結放在 Cloudflare Worker Secret「ICS_URL」，這裡留空 */
   icsUrl: '',
   weather: { lat: 22.3193, lon: 114.1694, city: 'Hong Kong' },
   refreshMinutes: 15,
@@ -1088,7 +1087,7 @@ function expandRRULE(ev, minT, maxT) {
   return out;
 }
 
-/* ---------- Google Calendar 快取 + 抓取 ---------- */
+/* ---------- Google Calendar 快取 + 抓取（做法 B） ---------- */
 var GCAL_CACHE_KEY = 'ipad_gcal_events';
 
 function getGcalEvents() {
@@ -1103,10 +1102,18 @@ function saveGcalEvents(obj) {
 
 function fetchGoogleCalendar() {
   if (!CONFIG.icsProxy) return;
-  var url = CONFIG.icsProxy;
+  var base = CONFIG.icsProxy;
+  if (base.charAt(base.length - 1) !== '/') base += '/';
+
+  var url;
   if (CONFIG.icsUrl) {
-    url += '?url=' + encodeURIComponent(CONFIG.icsUrl);
+    /* 做法 A 備援：前端直接帶 url 參數 */
+    url = base + '?url=' + encodeURIComponent(CONFIG.icsUrl) + '&t=' + Date.now();
+  } else {
+    /* 做法 B：Worker 會讀取 Secret ICS_URL */
+    url = base + '?t=' + Date.now();
   }
+
   xhrGet(url, function(err, data) {
     if (err || !data) return;
     if (data.indexOf('BEGIN:VCALENDAR') === -1) return;
