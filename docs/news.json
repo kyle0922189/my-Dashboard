@@ -1,30 +1,25 @@
 {
-  "updatedAt": "2026-12-31T13:50:22.016Z",
+  "updatedAt": "2026-12-31T14:51:41.240Z",
   "items": [
     {
       "category": "港聞",
-      "title": "有學生與家人到尖沙咀看煙花　有東莞旅客趁年輕來港感受跨年氣氛",
-      "link": "https://news.rthk.hk/rthk/ch/component/k2/1883578-20261231.htm"
+      "title": "香港警察招募App有帳戶遭未經授權登入　涉約540個帳戶",
+      "link": "https://news.rthk.hk/rthk/ch/component/k2/1883587-20261231.htm"
     },
     {
       "category": "港聞",
-      "title": "港安醫院系統遭未授權存取涉逾64萬人　荃灣港安影響逾96萬人",
-      "link": "https://news.rthk.hk/rthk/ch/component/k2/1883577-20261231.htm"
+      "title": "港安醫院161萬病人資料外洩　醫衞局暫停院方與醫健通連接",
+      "link": "https://news.rthk.hk/rthk/ch/component/k2/1883585-20261231.htm"
     },
     {
       "category": "港聞",
-      "title": "有市民選擇到中環海濱觀賞煙花　現場有嘉年華和市集",
-      "link": "https://news.rthk.hk/rthk/ch/component/k2/1883575-20261231.htm"
+      "title": "李家超稱2026年成果豐碩　感謝習近平對香港關心與支持",
+      "link": "https://news.rthk.hk/rthk/ch/component/k2/1883582-20261231.htm"
     },
     {
       "category": "港聞",
-      "title": "尖沙咀海傍越夜越多人　警員在場分流",
-      "link": "https://news.rthk.hk/rthk/ch/component/k2/1883574-20261231.htm"
-    },
-    {
-      "category": "港聞",
-      "title": "海洋公園：大熊貓盈盈對得得展現驅趕行為　暫時分隔照料",
-      "link": "https://news.rthk.hk/rthk/ch/component/k2/1883567-20261231.htm"
+      "title": "冷鋒逐漸橫過廣東沿岸　料晚間氣溫顯著下降　空曠地方風勢頗大",
+      "link": "https://news.rthk.hk/rthk/ch/component/k2/1883580-20261231.htm"
     },
     {
       "category": "財經",
@@ -47,11 +42,6 @@
       "link": "https://news.rthk.hk/rthk/ch/component/k2/1883551-20261231.htm"
     },
     {
-      "category": "財經",
-      "title": "港股今年跌逾11%　科指挫36%創推出以來最大全年跌幅",
-      "link": "https://news.rthk.hk/rthk/ch/component/k2/1883550-20261231.htm"
-    },
-    {
       "category": "國際",
       "title": "俄烏完成新一輪換俘行動共交換1400名戰俘",
       "link": "https://news.rthk.hk/rthk/ch/component/k2/1883579-20261231.htm"
@@ -72,9 +62,24 @@
       "link": "https://news.rthk.hk/rthk/ch/component/k2/1883571-20261231.htm"
     },
     {
-      "category": "國際",
-      "title": "土耳其旅遊巴翻側墮谷最少23死　總統向遇難者親屬致哀",
-      "link": "https://news.rthk.hk/rthk/ch/component/k2/1883568-20261231.htm"
+      "category": "政府公報",
+      "title": "衞生署繼續跟進早前公布的私家醫院網絡安全事件",
+      "link": "https://www.info.gov.hk/gia/general/202612/31/P2026123100663.htm"
+    },
+    {
+      "category": "政府公報",
+      "title": "「香港警察招募App」網絡安全事件",
+      "link": "https://www.info.gov.hk/gia/general/202612/31/P2026123100709.htm"
+    },
+    {
+      "category": "政府公報",
+      "title": "醫務衞生局高度關注香港港安醫院資料外洩事故",
+      "link": "https://www.info.gov.hk/gia/general/202612/31/P2026123100740.htm"
+    },
+    {
+      "category": "政府公報",
+      "title": "生死登記總處調整死亡登記服務時間",
+      "link": "https://www.info.gov.hk/gia/general/202612/31/P2026123100662.htm"
     }
   ]
 }
