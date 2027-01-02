@@ -1,391 +1,2819 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>DeepSeek Dashboard</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Dashboard">
+<meta name="format-detection" content="telephone=no">
+<title>Dashboard</title>
 <style>
-  :root{
-    --bg:#0b0f14; --card:#141b24; --card-2:#1a232e; --line:#22303f;
-    --text:#e6edf3; --muted:#8b9bb0;
-    --up:#22c55e; --down:#ef4444;
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: #0a0d12; color: #e6edf3;
+  font-family: -apple-system, "Helvetica Neue", "PingFang HK", "PingFang TC", "Heiti TC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  display: -webkit-flex; display: flex;
+  -webkit-flex-direction: column; flex-direction: column;
+}
+input, select, textarea { -webkit-user-select: text; user-select: text; }
+a { color: inherit; text-decoration: none; }
+
+.header { -webkit-flex-shrink: 0; flex-shrink: 0; background: #10141c; border-bottom: 1px solid #263042; }
+.header-inner {
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: space-between; justify-content: space-between; padding: 10px 18px;
+  -webkit-flex-wrap: nowrap; flex-wrap: nowrap; gap: 10px;
+}
+.header-left {
+  display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline;
+  overflow: hidden; min-width: 0;
+  -webkit-flex: 0 1 auto; flex: 0 1 auto;
+}
+.clock { font-size: 2.5em; font-weight: 200; letter-spacing: 1px; color: #fff; line-height: 1; font-variant-numeric: tabular-nums; }
+.date { margin-left: 12px; font-size: 0.95em; color: #9aa7b8; line-height: 1.3; white-space: nowrap; }
+.header-right {
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  -webkit-flex-shrink: 0; flex-shrink: 0; margin-left: auto;
+}
+.hko-badge {
+  display: none; align-items: center; padding: 4px 10px; border-radius: 6px;
+  font-size: 0.85em; font-weight: 700; margin-right: 12px;
+  background: #5c1f1f; color: #ffb3b3; border: 1px solid #8a2c2c;
+  -webkit-animation: pulse 1.6s infinite; animation: pulse 1.6s infinite;
+}
+.hko-badge.show { display: -webkit-flex; display: flex; }
+@-webkit-keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
+.weather-mini {
+  display: -webkit-flex; display: flex; -webkit-flex-direction: column;
+  -webkit-align-items: flex-end; align-items: flex-end;
+  margin-right: 12px; font-size: 0.88em; color: #9aa7b8; line-height: 1.25;
+  cursor: pointer;
+}
+.weather-row1 { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+.weather-mini .w-icon { font-size: 1.4em; margin-right: 5px; }
+.weather-mini .w-temp { font-size: 1.35em; font-weight: 400; color: #f0f6fc; }
+.weather-mini .w-city { font-size: 0.75em; color: #7d8b9e; margin-left: 5px; }
+.weather-row2 { font-size: 0.75em; color: #7d8b9e; white-space: nowrap; }
+.weather-mini .caret { font-size: 0.8em; margin-left: 4px; color: #6cb2ff; }
+.refresh-btn {
+  background: #1c2331; color: #9aa7b8; border: 1px solid #303a4d;
+  padding: 8px 12px; border-radius: 8px; font-size: 0.88em; cursor: pointer;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  -webkit-appearance: none;
+}
+.refresh-btn:active { background: #2a3446; color: #fff; }
+.refresh-btn .icon { margin-right: 5px; font-size: 1.05em; display: inline-block; }
+.refresh-btn.loading .icon { -webkit-animation: spin 0.9s linear infinite; animation: spin 0.9s linear infinite; }
+@-webkit-keyframes spin { from { -webkit-transform: rotate(0deg); } to { -webkit-transform: rotate(360deg); } }
+@keyframes spin { from { -webkit-transform: rotate(0deg); } to { -webkit-transform: rotate(360deg); } }
+
+.world-bar {
+  -webkit-flex-shrink: 0; flex-shrink: 0;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  padding: 4px 18px; background: #0d1117; border-bottom: 1px solid #1a2130;
+  font-size: 0.8em; color: #8b98ab;
+  overflow-x: auto; white-space: nowrap;
+}
+.world-item { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-right: 22px; }
+.world-item .flag { margin-right: 5px; font-size: 1.1em; }
+.world-item .w-label { color: #7d8b9e; margin-right: 5px; }
+.world-item .w-time { color: #d6deeb; font-weight: 600; font-variant-numeric: tabular-nums; }
+.world-item .w-diff { color: #ffb347; font-size: 0.85em; margin-left: 4px; }
+
+.day-progress { height: 3px; width: 100%; background: #1a2130; overflow: hidden; }
+.day-progress-bar {
+  height: 100%; width: 0%;
+  background: -webkit-linear-gradient(90deg, #1f6feb, #58a6ff);
+  background: linear-gradient(90deg, #1f6feb, #58a6ff);
+  -webkit-transition: width 1s linear; transition: width 1s linear;
+}
+.offline-banner {
+  display: none; background: #6b2c2c; color: #ffe0e0;
+  text-align: center; padding: 4px; font-size: 0.85em; font-weight: 600;
+  -webkit-flex-shrink: 0; flex-shrink: 0;
+}
+.offline-banner.show { display: block; }
+
+.main {
+  -webkit-flex: 1; flex: 1; display: -webkit-flex; display: flex;
+  -webkit-flex-wrap: wrap; flex-wrap: wrap; padding: 4px;
+  overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+}
+.card {
+  background: -webkit-linear-gradient(180deg, #161c26 0%, #10151d 100%);
+  background: linear-gradient(180deg, #161c26 0%, #10151d 100%);
+  border: 1px solid #263042; border-radius: 10px;
+  padding: 12px 14px 12px 16px; margin: 6px;
+  display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
+  min-height: 120px; overflow: hidden; position: relative;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset;
+}
+.card::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: #303a4d;
+}
+.card-news::before { background: #ff6b7a; }
+.card-marketnews::before { background: #f59e0b; }
+.card-calendar::before { background: #58a6ff; }
+.card-week::before { background: #58a6ff; }
+.card-reminders::before { background: #ffb347; }
+.card-music::before { background: #a78bfa; }
+.card-currency::before { background: #2ed573; }
+.card-stocks::before { background: #3fb950; }
+
+.card-title {
+  font-size: 0.78em; text-transform: uppercase; letter-spacing: 1.2px;
+  color: #8b98ab; font-weight: 700; margin-bottom: 8px;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  -webkit-flex-shrink: 0; flex-shrink: 0;
+}
+.card-title .icon { margin-right: 6px; font-size: 1.2em; }
+.card-title .meta-tag {
+  margin-left: 8px; font-size: 0.85em; padding: 1px 6px;
+  border-radius: 4px; background: rgba(255,179,71,0.14); color: #ffb347;
+  letter-spacing: 0.3px; display: none; text-transform: none; font-weight: 500;
+}
+.card-title .meta-tag.show { display: inline-block; }
+.card-title .meta-tag.info { background: rgba(88,166,255,0.12); color: #8bb8f8; }
+.card-title .meta-tag.warn { background: rgba(255,107,107,0.18); color: #ff8a8a; }
+
+.mini-btn {
+  margin-left: auto; background: #1c2331; border: 1px solid #303a4d; color: #9aa7b8;
+  min-width: 34px; height: 30px; border-radius: 6px;
+  font-size: 13px; cursor: pointer; padding: 0 8px;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: center; justify-content: center;
+  -webkit-appearance: none; letter-spacing: 0; text-transform: none;
+  line-height: 1; -webkit-flex-shrink: 0; flex-shrink: 0; font-family: inherit;
+}
+.mini-btn:active { background: #2a3446; color: #fff; }
+.mini-btn .refresh-glyph { display: inline-block; }
+.mini-btn.loading .refresh-glyph { -webkit-animation: spin 0.9s linear infinite; animation: spin 0.9s linear infinite; }
+.mini-btn + .mini-btn { margin-left: 6px; }
+
+/* News */
+.card-news { -webkit-flex: 1 1 100%; flex: 1 1 100%; }
+.news-list {
+  display: -webkit-flex; display: flex;
+  -webkit-align-items: flex-start; align-items: flex-start;
+  -webkit-flex: 1; flex: 1; min-height: 0;
+  max-height: 220px; overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch; padding-right: 4px;
+}
+.news-col { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-width: 0; margin-right: 18px; }
+.news-col:last-child { margin-right: 0; }
+.news-item {
+  padding: 5px 0; border-bottom: 1px solid #1c2432;
+  font-size: 0.92em; line-height: 1.4;
+  display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline;
+}
+.news-item:last-child { border-bottom: none; }
+.news-cat {
+  display: inline-block; padding: 1px 6px; border-radius: 4px;
+  font-size: 0.76em; font-weight: 700; margin-right: 7px;
+  -webkit-flex-shrink: 0; flex-shrink: 0; letter-spacing: 0.3px;
+}
+.news-cat.cat-news    { background: rgba(255,71,87,0.20);  color: #ff7f8c; }
+.news-cat.cat-finance { background: rgba(46,213,115,0.20); color: #4ade80; }
+.news-cat.cat-world   { background: rgba(31,111,235,0.24); color: #6cb2ff; }
+.news-cat.cat-gov     { background: rgba(255,165,2,0.20);  color: #ffc15e; }
+.news-cat.cat-ent     { background: rgba(255,107,157,0.20); color: #ff8bb5; }
+.news-cat.cat-sports  { background: rgba(255,165,2,0.20);  color: #ffb347; }
+.news-item a {
+  color: #d6deeb;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.news-item a:active { color: #58a6ff; }
+.news-empty { color: #5c6878; font-size: 0.9em; padding: 18px 0; text-align: center; }
+
+/* Market News */
+.card-marketnews { -webkit-flex: 1 1 100%; flex: 1 1 100%; }
+.mnews-list {
+  list-style: none;
+  max-height: 220px; overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch; padding-right: 4px;
+}
+.mnews-list li {
+  padding: 6px 0; border-bottom: 1px solid #1c2432;
+  font-size: 0.92em; line-height: 1.4;
+  display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline;
+}
+.mnews-list li:last-child { border-bottom: none; }
+.mnews-num {
+  display: inline-block; width: 22px; text-align: center;
+  font-size: 0.78em; font-weight: 700; color: #f59e0b;
+  margin-right: 8px; -webkit-flex-shrink: 0; flex-shrink: 0;
+}
+.mnews-list a { color: #d6deeb; -webkit-flex: 1; flex: 1; }
+.mnews-list a:active { color: #58a6ff; }
+
+/* Calendar */
+.card-calendar { -webkit-flex: 1 1 280px; flex: 1 1 280px; }
+.card-week { -webkit-flex: 1 1 280px; flex: 1 1 280px; }
+.today-panel {
+  background: rgba(31,111,235,0.10); border-left: 3px solid #1f6feb;
+  border-radius: 0 6px 6px 0;
+  padding: 7px 9px; margin-bottom: 8px;
+  max-height: 120px; overflow-y: auto;
+  -webkit-overflow-scrolling: touch; font-size: 0.86em;
+}
+.week-panel {
+  max-height: 330px;
+}
+.today-day-header {
+  font-size: 0.82em; color: #6cb2ff; font-weight: 700;
+  margin-top: 5px; margin-bottom: 2px; letter-spacing: 0.2px;
+}
+.today-day-header:first-child { margin-top: 0; }
+.today-item {
+  padding: 2px 0; color: #d6deeb;
+  display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline;
+  line-height: 1.35;
+}
+.today-dot { width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; -webkit-flex-shrink: 0; flex-shrink: 0; display: inline-block; position: relative; top: -1px; }
+.today-dot.ev  { background: #1f6feb; }
+.today-dot.rem { background: #ffb347; }
+.today-dot.hol { background: #ff5c5c; }
+.today-dot.gcal { background: #06b6d4; }
+.today-empty { color: #5c6878; font-size: 0.9em; text-align: center; padding: 3px 0; }
+.today-item.due { color: #ffc15e; font-weight: 600; }
+.today-item.due .today-dot.rem { box-shadow: 0 0 0 3px rgba(255,179,71,0.14); }
+.today-day-header.compact {
+  color: #5c6878; font-weight: 500; font-size: 0.78em;
+  margin-top: 3px; margin-bottom: 1px; padding-top: 3px;
+  border-top: 1px solid #1a2130;
+}
+.reminder-list li.due { background: rgba(255,179,71,0.07); border-left: 2px solid #ffb347; padding-left: 5px; }
+.reminder-list li.due .reminder-text { color: #ffc15e; font-weight: 600; }
+.build-version { color: #5c6878; font-size: 0.92em; margin-right: 10px; white-space: nowrap; }
+.cal-nav { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: space-between; justify-content: space-between; margin-bottom: 6px; }
+.cal-nav-title { font-size: 0.98em; color: #e6edf3; font-weight: 600; }
+.cal-nav-btn {
+  background: #1c2331; border: 1px solid #303a4d; color: #c9d1d9;
+  width: 32px; height: 30px; border-radius: 6px; font-size: 1.1em; line-height: 1;
+  cursor: pointer; display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: center; justify-content: center; -webkit-appearance: none;
+}
+.cal-nav-btn:active { background: #2a3446; color: #fff; }
+.cal-grid { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; width: 100%; }
+.cal-cell {
+  position: relative; width: 14.285%; text-align: center; padding: 6px 0;
+  font-size: 0.9em; color: #9aa7b8; border-radius: 5px; cursor: pointer;
+}
+.cal-cell.header { color: #5c6878; font-weight: 700; font-size: 0.75em; cursor: default; }
+.cal-cell.empty { cursor: default; }
+.cal-cell:not(.header):not(.empty):active { background: #1c2331; }
+.cal-cell.today { background: #1f6feb; color: #fff; font-weight: 700; }
+.cal-cell.holiday { color: #ff6b6b; font-weight: 600; }
+.cal-cell.holiday.today { color: #fff; }
+.cal-cell.has-events::after {
+  content: ''; position: absolute; bottom: 2px; left: 50%; margin-left: -2px;
+  width: 4px; height: 4px; border-radius: 50%; background: #1f6feb;
+}
+.cal-cell.has-events.today::after { background: #fff; }
+
+/* Reminders */
+.card-reminders { -webkit-flex: 1 1 280px; flex: 1 1 280px; }
+.reminder-add-row {
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  margin-bottom: 8px;
+}
+.reminder-input {
+  -webkit-flex: 1; flex: 1; min-width: 0; padding: 8px 10px;
+  background: #1c2331; border: 1px solid #303a4d; color: #e6edf3;
+  border-radius: 7px; font-size: 0.9em; outline: none;
+  -webkit-appearance: none; margin-right: 6px; font-family: inherit;
+}
+.reminder-input:focus { border-color: #1f6feb; }
+.reminder-select {
+  padding: 8px 6px; background: #1c2331; border: 1px solid #303a4d;
+  color: #c9d1d9; border-radius: 7px; font-size: 0.82em; outline: none;
+  -webkit-appearance: none; margin-right: 6px; font-family: inherit;
+}
+.reminder-add-btn {
+  background: #1f6feb; border: 1px solid #1f6feb; color: #fff;
+  padding: 8px 10px; border-radius: 7px; font-size: 0.85em; font-weight: 600;
+  cursor: pointer; -webkit-appearance: none; -webkit-flex-shrink: 0; flex-shrink: 0;
+  font-family: inherit;
+}
+.reminder-list { list-style: none; overflow-y: auto; -webkit-flex: 1; flex: 1; }
+.reminder-list li {
+  padding: 6px 0; border-bottom: 1px solid #1c2432; font-size: 0.9em;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  cursor: pointer;
+}
+.reminder-list li:last-child { border-bottom: none; }
+.reminder-check {
+  width: 18px; height: 18px; border: 1.5px solid #5c6878; border-radius: 4px;
+  margin-right: 8px; -webkit-flex-shrink: 0; flex-shrink: 0;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: center; justify-content: center;
+  font-size: 0.75em; color: transparent; line-height: 1;
+}
+.reminder-list li.done .reminder-check { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+.reminder-text {
+  -webkit-flex: 1; flex: 1; color: #d6deeb;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.reminder-list li.done .reminder-text { color: #5c6878; text-decoration: line-through; }
+.reminder-recur-tag {
+  font-size: 0.75em; padding: 1px 5px; border-radius: 4px;
+  background: rgba(255,179,71,0.15); color: #ffb347;
+  margin-left: 6px; -webkit-flex-shrink: 0; flex-shrink: 0;
+}
+.reminder-del { color: #5c6878; padding: 0 6px; font-size: 1.2em; cursor: pointer; -webkit-flex-shrink: 0; flex-shrink: 0; }
+.reminder-del:active { color: #ff6b6b; }
+.reminder-empty { color: #5c6878; font-size: 0.88em; text-align: center; padding: 16px 0; }
+
+/* Music */
+.card-music { -webkit-flex: 1 1 100%; flex: 1 1 100%; }
+.music-now { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-bottom: 8px; }
+.music-art {
+  width: 46px; height: 46px;
+  background: -webkit-linear-gradient(135deg, #1f6feb, #8b5cf6);
+  background: linear-gradient(135deg, #1f6feb, #8b5cf6);
+  border-radius: 8px; margin-right: 10px;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: center; justify-content: center;
+  font-size: 1.45em; -webkit-flex-shrink: 0; flex-shrink: 0;
+}
+.music-info { -webkit-flex: 1; flex: 1; overflow: hidden; min-width: 0; }
+.music-title { font-size: 0.95em; color: #f0f6fc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
+.music-sub { font-size: 0.82em; color: #8b98ab; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music-controls { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; margin-bottom: 8px; }
+.music-btn {
+  background: #1c2331; border: 1px solid #303a4d; color: #c9d1d9;
+  width: 42px; height: 42px; border-radius: 50%; font-size: 1.05em; cursor: pointer;
+  margin: 0 6px; display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: center; justify-content: center;
+  -webkit-appearance: none; line-height: 1; font-family: inherit;
+}
+.music-btn:active { background: #2a3446; }
+.music-btn.primary { background: #1f6feb; border-color: #1f6feb; color: #fff; width: 48px; height: 48px; font-size: 1.15em; }
+.music-btn.primary:active { background: #388bfd; }
+.music-btn .icon-play { display: inline; }
+.music-btn .icon-pause { display: none; }
+.music-btn.playing .icon-play { display: none; }
+.music-btn.playing .icon-pause { display: inline; }
+.music-stations {
+  display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap;
+  max-height: 82px; overflow-y: auto; -webkit-overflow-scrolling: touch; margin-bottom: 6px;
+}
+.station-pill {
+  background: #1c2331; border: 1px solid #303a4d; color: #9aa7b8;
+  padding: 4px 9px; border-radius: 12px; font-size: 0.78em;
+  margin: 0 4px 4px 0; cursor: pointer;
+}
+.station-pill:active { background: #2a3446; color: #fff; }
+.station-pill.active { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+.music-extra {
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  margin-bottom: 6px; font-size: 0.78em; color: #8b98ab;
+}
+.music-extra label { margin-right: 6px; white-space: nowrap; }
+.vol-slider {
+  -webkit-flex: 1; flex: 1; height: 4px; margin-right: 10px;
+  -webkit-appearance: none; appearance: none; background: #303a4d; border-radius: 2px; outline: none;
+}
+.vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 16px; height: 16px; border-radius: 50%; background: #58a6ff; border: none;
+}
+.sleep-select {
+  background: #1c2331; border: 1px solid #303a4d; color: #c9d1d9;
+  border-radius: 6px; padding: 3px 6px; font-size: 0.95em;
+  -webkit-appearance: none; font-family: inherit;
+}
+.music-links {
+  display: -webkit-flex; display: flex;
+  -webkit-flex-wrap: wrap; flex-wrap: wrap;
+  padding-top: 6px; border-top: 1px solid #1c2432;
+}
+.music-link {
+  -webkit-flex: 1 1 44%; flex: 1 1 44%;
+  text-align: center; padding: 6px 3px;
+  font-size: 0.78em; color: #9aa7b8;
+  background: #1c2331; border: 1px solid #303a4d; border-radius: 6px;
+  margin: 0 3px 4px 3px;
+}
+.music-link:active { background: #2a3446; color: #fff; }
+.music-help { font-size: 0.75em; color: #647084; margin-top: 4px; line-height: 1.35; }
+.card-music.collapsed { padding: 8px 12px; min-height: 0; }
+.music-collapsed { display: none; -webkit-align-items: center; align-items: center; width: 100%; }
+.card-music.collapsed .music-collapsed { display: -webkit-flex; display: flex; }
+.card-music.collapsed .music-full { display: none; }
+.card-music.expanded .music-full { display: block; }
+.music-collapsed .music-art { width: 38px; height: 38px; font-size: 1.2em; margin-right: 10px; }
+.music-collapsed .music-info { cursor: pointer; }
+.music-collapsed .music-title { font-size: 0.9em; }
+.music-collapsed .music-sub { font-size: 0.76em; }
+.music-mini-controls { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-left: auto; margin-right: 8px; }
+.mini-music-btn {
+  background: #1c2331; border: 1px solid #303a4d; color: #c9d1d9;
+  width: 32px; height: 32px; border-radius: 50%; font-size: 0.9em; cursor: pointer;
+  margin-left: 6px; display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: center; justify-content: center;
+  -webkit-appearance: none; line-height: 1; font-family: inherit; padding: 0;
+}
+.mini-music-btn:active { background: #2a3446; }
+.mini-music-btn.primary { background: #1f6feb; border-color: #1f6feb; color: #fff; width: 36px; height: 36px; }
+.mini-music-btn .icon-play { display: inline; }
+.mini-music-btn .icon-pause { display: none; }
+.mini-music-btn.playing .icon-play { display: none; }
+.mini-music-btn.playing .icon-pause { display: inline; }
+.music-expand-btn {
+  background: transparent; border: none; color: #8b98ab; font-size: 1.35em;
+  cursor: pointer; padding: 0 4px; -webkit-appearance: none; font-family: inherit;
+  line-height: 1;
+}
+.music-expand-btn:active { color: #fff; }
+.music-full-head {
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: space-between; justify-content: space-between; margin-bottom: 8px;
+}
+.music-full-head .card-title { margin-bottom: 0; }
+.collapse-music-btn {
+  background: #1c2331; border: 1px solid #303a4d; color: #9aa7b8;
+  padding: 5px 10px; border-radius: 6px; font-size: 0.78em; cursor: pointer;
+  -webkit-appearance: none; font-family: inherit; -webkit-flex-shrink: 0; flex-shrink: 0;
+}
+.collapse-music-btn:active { background: #2a3446; color: #fff; }
+
+/* Currency */
+.card-currency { -webkit-flex: 1 1 100%; flex: 1 1 100%; min-height: 76px; }
+.currency-grid { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+.currency-item {
+  -webkit-flex: 1 1 24%; flex: 1 1 24%; min-width: 120px;
+  padding: 4px 10px 4px 0;
+  display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline;
+  font-size: 0.9em;
+}
+.currency-name { color: #9aa7b8; margin-right: 6px; white-space: nowrap; }
+.currency-price { font-weight: 700; color: #f0f6fc; font-variant-numeric: tabular-nums; margin-right: 6px; }
+.currency-change { font-size: 0.88em; font-variant-numeric: tabular-nums; }
+.currency-change.up { color: #ff7b7b; }
+.currency-change.down { color: #4ade80; }
+.currency-change.flat { color: #8b98ab; }
+.currency-change.na { color: #5c6878; }
+
+/* Stocks */
+.card-stocks { -webkit-flex: 1 1 100%; flex: 1 1 100%; }
+.stock-section { margin-bottom: 10px; }
+.stock-section:last-child { margin-bottom: 0; }
+.stock-section-title {
+  font-size: 0.75em; text-transform: uppercase; letter-spacing: 1px;
+  color: #8b98ab; font-weight: 700; padding: 3px 0 5px 0;
+  border-bottom: 1px dashed #263042; margin-bottom: 3px;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+}
+.market-status {
+  margin-left: 8px; font-size: 0.85em; padding: 1px 6px; border-radius: 4px;
+  font-weight: 600; letter-spacing: 0.3px; text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+.market-status.open { background: rgba(63,185,80,0.16); color: #4ade80; }
+.market-status.closed { background: rgba(139,152,171,0.14); color: #8b98ab; }
+.stock-grid { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+.stock-item {
+  -webkit-flex: 0 0 25%; flex: 0 0 25%;
+  padding: 4px 8px 4px 0;
+  display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline;
+  font-size: 0.88em; overflow: hidden; min-width: 0;
+}
+.stock-name {
+  -webkit-flex: 1 1 auto; flex: 1 1 auto; color: #9aa7b8;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  margin-right: 5px; min-width: 0;
+}
+.stock-price { font-weight: 700; color: #f0f6fc; font-variant-numeric: tabular-nums; margin-right: 5px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+.stock-change { font-size: 0.92em; min-width: 52px; text-align: right; -webkit-flex-shrink: 0; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.stock-change.up   { color: #ff7b7b; }
+.stock-change.down { color: #4ade80; }
+.stock-change.flat { color: #8b98ab; }
+.stock-change.na   { color: #5c6878; }
+
+.status {
+  -webkit-flex-shrink: 0; flex-shrink: 0; padding: 5px 18px;
+  font-size: 0.78em; color: #647084; border-top: 1px solid #263042; background: #0d1117;
+  display: -webkit-flex; display: flex;
+  -webkit-justify-content: space-between; justify-content: space-between;
+  -webkit-align-items: center; align-items: center;
+}
+.status-right { color: #8b98ab; }
+.status-btn {
+  background: #1c2331; border: 1px solid #303a4d; color: #9aa7b8;
+  padding: 2px 8px; border-radius: 5px; font-size: 0.95em;
+  margin-right: 10px; cursor: pointer;
+}
+.status-btn:active { background: #2a3446; color: #fff; }
+
+/* Modals */
+.modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 1000; }
+.modal.open { display: block; }
+.modal-backdrop { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); }
+.modal-box {
+  position: absolute; top: 10%; left: 50%; width: 90%; max-width: 480px;
+  background: #161c26; border: 1px solid #303a4d; border-radius: 14px;
+  -webkit-transform: translateX(-50%); transform: translateX(-50%);
+  -webkit-box-shadow: 0 12px 48px rgba(0,0,0,0.8); box-shadow: 0 12px 48px rgba(0,0,0,0.8);
+  overflow: hidden; display: -webkit-flex; display: flex;
+  -webkit-flex-direction: column; flex-direction: column; max-height: 80%;
+}
+.modal-header {
+  padding: 14px 16px 10px 16px; border-bottom: 1px solid #263042;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: space-between; justify-content: space-between;
+  -webkit-flex-shrink: 0; flex-shrink: 0;
+}
+.modal-title { font-size: 1.05em; font-weight: 600; color: #f0f6fc; }
+.modal-close { background: transparent; border: none; color: #8b98ab; font-size: 1.7em; line-height: 1; cursor: pointer; padding: 0 4px; -webkit-appearance: none; }
+.modal-close:active { color: #fff; }
+.modal-events { list-style: none; padding: 8px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; -webkit-flex: 1; flex: 1; min-height: 50px; }
+.modal-events li {
+  padding: 8px 0; border-bottom: 1px solid #1c2432;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  font-size: 0.95em;
+}
+.modal-events li:last-child { border-bottom: none; }
+.modal-ev-text { -webkit-flex: 1; flex: 1; color: #d6deeb; line-height: 1.4; word-wrap: break-word; white-space: normal; }
+.modal-ev-del { color: #647084; font-size: 1.25em; padding: 0 8px; cursor: pointer; -webkit-flex-shrink: 0; flex-shrink: 0; }
+.modal-ev-del:active { color: #ff6b6b; }
+.modal-empty { color: #5c6878; font-size: 0.9em; text-align: center; padding: 16px 0; border-bottom: none !important; }
+.modal-gcal-tag {
+  display: inline-block; font-size: 0.72em; font-weight: 700;
+  padding: 1px 5px; border-radius: 4px; margin-right: 6px;
+  background: rgba(6,182,212,0.2); color: #22d3ee;
+  -webkit-flex-shrink: 0; flex-shrink: 0;
+}
+.modal-add {
+  padding: 10px 16px 14px 16px; border-top: 1px solid #263042;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  -webkit-flex-shrink: 0; flex-shrink: 0;
+}
+.modal-add input {
+  -webkit-flex: 1; flex: 1; padding: 10px 12px;
+  background: #1c2331; border: 1px solid #303a4d;
+  color: #e6edf3; border-radius: 8px; font-size: 0.95em; outline: none;
+  -webkit-appearance: none; margin-right: 8px; min-width: 0; font-family: inherit;
+}
+.modal-add input:focus { border-color: #1f6feb; }
+.modal-add button {
+  background: #1f6feb; border: 1px solid #1f6feb; color: #fff;
+  padding: 10px 16px; border-radius: 8px; font-size: 0.95em; font-weight: 600;
+  cursor: pointer; -webkit-appearance: none; -webkit-flex-shrink: 0; flex-shrink: 0; font-family: inherit;
+}
+.modal-add button:active { background: #388bfd; }
+
+.forecast-list { padding: 10px 16px 14px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.forecast-row {
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid #1c2432;
+}
+.forecast-row:last-child { border-bottom: none; }
+.forecast-day { width: 74px; color: #8bb8f8; font-weight: 600; font-size: 0.92em; }
+.forecast-icon { width: 32px; font-size: 1.3em; text-align: center; margin-right: 6px; }
+.forecast-desc { -webkit-flex: 1; flex: 1; color: #c9d1d9; font-size: 0.9em; }
+.forecast-temp { color: #f0f6fc; font-weight: 600; width: 78px; text-align: right; font-size: 0.92em; }
+.forecast-rain { width: 64px; text-align: right; color: #6cb2ff; font-size: 0.88em; }
+
+.news-modal-body { padding: 14px 16px 16px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.news-modal-meta { font-size: 0.82em; color: #8b98ab; margin-bottom: 8px; }
+.news-modal-summary {
+  font-size: 0.95em; line-height: 1.6; color: #d6deeb;
+  background: #0f141c; border: 1px solid #1f2633; border-radius: 8px;
+  padding: 12px; margin-bottom: 14px; white-space: pre-wrap; word-wrap: break-word;
+}
+.news-modal-actions { display: -webkit-flex; display: flex; -webkit-justify-content: flex-end; justify-content: flex-end; }
+.news-modal-actions a, .news-modal-actions button {
+  padding: 10px 16px; border-radius: 8px; font-size: 0.92em; font-weight: 600;
+  cursor: pointer; -webkit-appearance: none; font-family: inherit; margin-left: 8px;
+  border: 1px solid #1f6feb; background: #1f6feb; color: #fff; text-align: center;
+}
+.news-modal-actions button { background: #1c2331; border-color: #303a4d; color: #c9d1d9; }
+.news-modal-actions a:active { background: #388bfd; }
+.news-modal-actions button:active { background: #2a3446; }
+
+.backup-textarea {
+  width: 100%; height: 180px; background: #0d1117; border: 1px solid #303a4d;
+  color: #c9d1d9; border-radius: 8px; padding: 10px; font-size: 12px;
+  font-family: Menlo, Monaco, monospace; outline: none;
+  -webkit-appearance: none; resize: none;
+}
+.backup-actions {
+  display: -webkit-flex; display: flex;
+  -webkit-flex-wrap: wrap; flex-wrap: wrap;
+  padding: 10px 12px 12px 12px; border-top: 1px solid #263042;
+}
+.backup-actions button {
+  -webkit-flex: 1 1 44%; flex: 1 1 44%;
+  margin: 3px; padding: 10px; border-radius: 8px;
+  font-size: 0.9em; font-weight: 600; cursor: pointer; -webkit-appearance: none; font-family: inherit;
+}
+.btn-primary { background: #1f6feb; border: 1px solid #1f6feb; color: #fff; }
+.btn-secondary { background: #1c2331; border: 1px solid #303a4d; color: #c9d1d9; }
+
+#nightOverlay {
+  display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.58); z-index: 2000;
+  -webkit-tap-highlight-color: transparent;
+}
+#nightOverlay.show { display: block; }
+#nightOverlay .night-hint {
+  position: absolute; bottom: 18px; left: 0; right: 0;
+  text-align: center; font-size: 12px; color: rgba(255,255,255,0.45);
+  letter-spacing: 0.5px;
+}
+
+@media (max-width: 820px) {
+  .clock { font-size: 2em; }
+  .date { font-size: 0.85em; margin-left: 8px; }
+  .weather-mini .w-city { display: none; }
+  .weather-row2 { display: none; }
+  .stock-item { -webkit-flex: 0 0 50%; flex: 0 0 50%; }
+  .currency-item { -webkit-flex: 1 1 33%; flex: 1 1 33%; }
+  .modal-box { top: 5%; max-height: 86%; }
+  .news-list, .mnews-list { max-height: 190px; }
+  .today-panel { max-height: 132px; }
+  .week-panel { max-height: 300px; }
+  .world-bar { font-size: 0.74em; padding: 4px 12px; }
+  .world-item { margin-right: 14px; }
+}
+
+@media (max-width: 600px) {
+  .header-inner {
+    -webkit-flex-wrap: wrap; flex-wrap: wrap;
+    padding: 8px 12px; gap: 4px;
   }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang HK","Microsoft JhengHei",sans-serif;
-    -webkit-font-smoothing:antialiased;}
-
-  /* ---- top bar ---- */
-  .topbar{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:14px 18px 6px;gap:12px;
+  .header-left {
+    -webkit-flex: 1 1 100%; flex: 1 1 100%;
+    -webkit-justify-content: space-between; justify-content: space-between;
+    min-width: 0;
   }
-  .brand{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;letter-spacing:.2px}
-  .brand .dot{width:9px;height:9px;border-radius:50%;background:#3b82f6;box-shadow:0 0 10px #3b82f6}
-  .topbar-right{display:flex;align-items:center;gap:10px}
-
-  /* ---- layout ---- */
-  main{display:grid;gap:14px;padding:14px;grid-template-columns:1fr;}
-  @media (min-width:900px){
-    main{grid-template-columns:1fr 1fr;padding:18px;gap:16px}
+  .clock { font-size: 1.85em; letter-spacing: 0.5px; }
+  .date {
+    font-size: 0.78em; margin-left: 6px; white-space: normal;
+    text-align: right; line-height: 1.2;
   }
-
-  /* ---- cards ---- */
-  .card{
-    position:relative;background:var(--card);border:1px solid var(--line);
-    border-radius:14px;padding:14px 16px 16px;overflow:hidden;
-    display:flex;flex-direction:column;min-height:0;
+  .header-right {
+    -webkit-flex: 1 1 100%; flex: 1 1 100%;
+    -webkit-flex-wrap: wrap; flex-wrap: wrap;
+    -webkit-justify-content: flex-end; justify-content: flex-end;
+    margin-left: 0;
   }
-  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#3b82f6}
-  .card-news::before{background:#3b82f6}
-  .card-marketnews::before{background:#f59e0b}
-  .card-markets::before{background:#22c55e}
-  .card-fx::before{background:#a855f7}
-
-  .card-title{
-    display:flex;align-items:center;gap:8px;
-    font-size:15px;font-weight:600;margin-bottom:10px;color:#e6edf3;
+  .hko-badge {
+    -webkit-flex: 1 1 100%; flex: 1 1 100%;
+    -webkit-justify-content: center; justify-content: center;
+    margin: 0 0 4px 0; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
   }
-  .card-title .icon{font-size:16px;line-height:1}
-  .meta-tag{margin-left:auto;font-size:11px;color:var(--muted);font-weight:400;white-space:nowrap}
-
-  .mini-btn{
-    flex:0 0 auto;width:26px;height:26px;border-radius:8px;
-    border:1px solid var(--line);background:var(--card-2);color:var(--muted);
-    display:inline-flex;align-items:center;justify-content:center;
-    cursor:pointer;font-size:14px;line-height:1;padding:0;transition:.15s;
-  }
-  .mini-btn:hover{color:var(--text);border-color:#3a4d63}
-  .mini-btn:disabled{opacity:.5;cursor:default}
-  .mini-btn.spinning .refresh-glyph{animation:spin .8s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-
-  /* ---- lists ---- */
-  .news-list,.mnews-list,.quote-list{
-    overflow-y:auto;max-height:380px;padding-right:4px;
-    display:flex;flex-direction:column;gap:8px;min-height:0;
-  }
-  .news-list::-webkit-scrollbar,.mnews-list::-webkit-scrollbar,.quote-list::-webkit-scrollbar{width:6px}
-  .news-list::-webkit-scrollbar-thumb,.mnews-list::-webkit-scrollbar-thumb,.quote-list::-webkit-scrollbar-thumb{
-    background:#2a3949;border-radius:3px;
-  }
-
-  /* news */
-  .news-item{padding:8px 10px;border-radius:10px;background:var(--card-2);border:1px solid transparent}
-  .news-item:hover{border-color:var(--line)}
-  .news-head{display:flex;align-items:flex-start;gap:6px}
-  .badge{flex:0 0 auto;font-size:10px;padding:2px 6px;border-radius:6px;
-    background:#1f2c3a;color:#9fb4cc;margin-top:2px;white-space:nowrap}
-  .news-title{color:var(--text);text-decoration:none;font-size:13.5px;line-height:1.4;font-weight:500}
-  .news-title:hover{color:#7dd3fc}
-  .news-summary{font-size:12px;color:var(--muted);line-height:1.45;margin-top:4px}
-
-  /* market news */
-  .mnews-item{display:flex;gap:8px;align-items:flex-start;padding:7px 9px;
-    border-radius:8px;background:var(--card-2)}
-  .mnews-idx{flex:0 0 auto;width:18px;height:18px;border-radius:5px;
-    background:#2a1f0a;color:#f59e0b;font-size:10px;font-weight:700;
-    display:flex;align-items:center;justify-content:center;margin-top:1px}
-  .mnews-title{color:var(--text);text-decoration:none;font-size:13px;line-height:1.4}
-  .mnews-title:hover{color:#fcd34d}
-
-  /* quotes */
-  .quote-row{display:flex;align-items:center;gap:10px;padding:9px 10px;
-    border-radius:10px;background:var(--card-2)}
-  .quote-name{flex:1 1 auto;font-size:13.5px;font-weight:500;min-width:0}
-  .quote-name small{display:block;font-size:10px;color:var(--muted);font-weight:400;margin-top:1px}
-  .quote-price{font-variant-numeric:tabular-nums;font-size:13.5px;color:#cbd5e1;white-space:nowrap}
-  .quote-chg{flex:0 0 auto;min-width:66px;text-align:right;font-variant-numeric:tabular-nums;
-    font-size:12.5px;font-weight:600;padding:3px 7px;border-radius:6px;white-space:nowrap}
-  .up{color:var(--up);background:rgba(34,197,94,.12)}
-  .down{color:var(--down);background:rgba(239,68,68,.12)}
-
-  .empty{padding:16px;text-align:center;color:var(--muted);font-size:12.5px}
-  .empty.error{color:#f87171}
+  .weather-mini { margin-right: 8px; }
+  .weather-mini .w-temp { font-size: 1.2em; }
+  .weather-mini .w-icon { font-size: 1.25em; }
+}
 </style>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="brand"><span class="dot"></span> DeepSeek Dashboard</div>
-  <div class="topbar-right">
-    <span class="meta-tag" id="globalUpdatedTag">—</span>
-    <button class="mini-btn" data-refresh="all" title="全部刷新">
-      <span class="refresh-glyph">⟳</span>
-    </button>
+<header class="header">
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="date" id="date">載入中...</div>
+    </div>
+    <div class="header-right">
+      <div class="hko-badge" id="hkoBadge">⚠️ 警告</div>
+      <div class="weather-mini" onclick="openWeatherModal()" title="點擊看未來 3 日天氣">
+        <div class="weather-row1">
+          <span class="w-icon" id="weatherIcon">⛅</span>
+          <span class="w-temp" id="weatherTemp">--°</span>
+          <span class="w-city" id="weatherCity">Hong Kong</span>
+          <span class="caret">▾</span>
+        </div>
+        <div class="weather-row2" id="weatherDetail">--</div>
+      </div>
+      <button class="refresh-btn" id="refreshBtn" onclick="refreshAll()">
+        <span class="icon">⟳</span><span>更新</span>
+      </button>
+    </div>
   </div>
+  <div class="world-bar">
+    <div class="world-item">
+      <span class="flag">🇬🇧</span><span class="w-label">倫敦</span>
+      <span class="w-time" id="lonTime">--:--</span>
+      <span class="w-diff" id="lonDayDiff"></span>
+    </div>
+    <div class="world-item">
+      <span class="flag">🇺🇸</span><span class="w-label">紐約</span>
+      <span class="w-time" id="nycTime">--:--</span>
+      <span class="w-diff" id="nycDayDiff"></span>
+    </div>
+  </div>
+  <div class="day-progress"><div class="day-progress-bar" id="dayProgressBar"></div></div>
 </header>
+<div class="offline-banner" id="offlineBanner">⚠️ 網絡離線 — 顯示快取資料</div>
 
-<main>
+<main class="main">
 
-  <!-- 新聞 -->
-  <section class="card card-news">
+  <!-- News -->
+  <div class="card card-news">
     <div class="card-title">
-      <span class="icon">📰</span> 新聞
-      <span class="meta-tag" id="newsUpdatedTag"></span>
-      <button class="mini-btn" data-refresh="news" title="刷新">
+      <span class="icon">📰</span>新聞
+      <span class="meta-tag info" id="newsUpdatedTag"></span>
+      <span class="meta-tag" id="newsCacheTag">快取</span>
+      <button class="mini-btn" id="newsRefreshBtn" onclick="refreshNews()" title="刷新新聞">
         <span class="refresh-glyph">⟳</span>
       </button>
     </div>
     <div class="news-list" id="newsList">
-      <div class="empty">載入中…</div>
+      <div class="news-col"><div class="news-empty">載入中...</div></div>
     </div>
-  </section>
+  </div>
 
-  <!-- Market News (futunn) -->
-  <section class="card card-marketnews">
+  <!-- Upcoming 7 Days -->
+  <div class="card card-week">
+    <div class="card-title"><span class="icon">🗓️</span>未來 7 天</div>
+    <div class="today-panel week-panel" id="todayPanel">
+      <div class="today-empty">載入中...</div>
+    </div>
+  </div>
+
+  <!-- Monthly Calendar -->
+  <div class="card card-calendar">
+    <div class="card-title"><span class="icon">📅</span>Calendar</div>
+    <div class="cal-nav">
+      <button class="cal-nav-btn" onclick="calPrevMonth()">‹</button>
+      <span class="cal-nav-title" id="calTitle">—</span>
+      <button class="cal-nav-btn" onclick="calNextMonth()">›</button>
+    </div>
+    <div class="cal-grid" id="calendar"></div>
+  </div>
+
+  <!-- Reminders -->
+  <div class="card card-reminders">
     <div class="card-title">
-      <span class="icon">📊</span> Market News
-      <span class="meta-tag" id="mnewsUpdatedTag"></span>
-      <button class="mini-btn" data-refresh="marketNews" title="刷新">
+      <span class="icon">✓</span>Reminders
+      <button class="mini-btn" onclick="openBackupModal()" title="備份/匯入">備份</button>
+    </div>
+    <div class="reminder-add-row">
+      <input type="text" class="reminder-input" id="reminderInput" placeholder="新增提醒..." onkeypress="if(event.keyCode===13)addReminder()">
+      <select class="reminder-select" id="reminderRecur">
+        <option value="">一次</option>
+        <option value="daily">每天</option>
+        <option value="weekly">每週</option>
+        <option value="monthly">每月</option>
+      </select>
+      <button class="reminder-add-btn" onclick="addReminder()">+</button>
+    </div>
+    <ul class="reminder-list" id="reminderList"></ul>
+  </div>
+
+  <!-- Currency Snapshot -->
+  <div class="card card-currency">
+    <div class="card-title">
+      <span class="icon">💱</span>匯率快訊 (HKD)
+      <span class="meta-tag info" id="fxUpdatedTag"></span>
+    </div>
+    <div class="currency-grid" id="currencyList">
+      <div style="color:#5c6878;font-size:0.9em;padding:4px">載入匯率中...</div>
+    </div>
+  </div>
+
+  <!-- Market News (Futunn) -->
+  <div class="card card-marketnews">
+    <div class="card-title">
+      <span class="icon">📊</span>Market News
+      <span class="meta-tag info" id="mnewsUpdatedTag"></span>
+      <span class="meta-tag" id="mnewsCacheTag">快取</span>
+      <button class="mini-btn" id="mnewsRefreshBtn" onclick="refreshMarketNews()" title="刷新市場新聞">
         <span class="refresh-glyph">⟳</span>
       </button>
     </div>
-    <div class="mnews-list" id="marketNewsList">
-      <div class="empty">載入中…</div>
-    </div>
-  </section>
+    <ul class="mnews-list" id="marketNewsList">
+      <li><span style="color:#5c6878;font-size:0.9em;">載入中...</span></li>
+    </ul>
+  </div>
 
   <!-- Markets -->
-  <section class="card card-markets">
+  <div class="card card-stocks">
     <div class="card-title">
-      <span class="icon">📈</span> Markets
-      <span class="meta-tag" id="marketsUpdatedTag"></span>
-      <button class="mini-btn" data-refresh="markets" title="刷新">
-        <span class="refresh-glyph">⟳</span>
-      </button>
+      <span class="icon">📈</span>Markets
+      <span class="meta-tag info" id="stockUpdatedTag"></span>
+      <span class="meta-tag" id="stockCacheTag">快取</span>
     </div>
-    <div class="quote-list" id="marketsList">
-      <div class="empty">載入中…</div>
-    </div>
-  </section>
+    <div id="stockList"><div style="color:#5c6878;font-size:0.9em;padding:8px">載入中...</div></div>
+  </div>
 
-  <!-- 匯率快訊 (USDHKD removed) -->
-  <section class="card card-fx">
-    <div class="card-title">
-      <span class="icon">💱</span> 匯率快訊
-      <span class="meta-tag" id="fxUpdatedTag"></span>
-      <button class="mini-btn" data-refresh="fx" title="刷新">
-        <span class="refresh-glyph">⟳</span>
-      </button>
+  <!-- Music (collapsible, bottom) -->
+  <div class="card card-music collapsed" id="musicCard">
+    <div class="music-collapsed">
+      <div class="music-art" onclick="expandMusic()">♪</div>
+      <div class="music-info" onclick="expandMusic()">
+        <div class="music-title" id="miniMusicTitle">未播放</div>
+        <div class="music-sub" id="miniMusicSub">點擊展開 Music</div>
+      </div>
+      <div class="music-mini-controls">
+        <button class="mini-music-btn" onclick="musicPrev()" title="上一首">⏮</button>
+        <button class="mini-music-btn primary" id="miniPlayBtn" onclick="musicToggle()" title="播放/暫停">
+          <span class="icon-play">▶</span><span class="icon-pause">⏸</span>
+        </button>
+        <button class="mini-music-btn" onclick="musicNext()" title="下一首">⏭</button>
+      </div>
+      <button class="music-expand-btn" onclick="expandMusic()" title="展開 Music">⌃</button>
     </div>
-    <div class="quote-list" id="fxList">
-      <div class="empty">載入中…</div>
+    <div class="music-full">
+      <div class="music-full-head">
+        <div class="card-title"><span class="icon">🎵</span>Music</div>
+        <button class="collapse-music-btn" onclick="collapseMusic()">⌄ 收起</button>
+      </div>
+      <div class="music-now">
+        <div class="music-art">♪</div>
+        <div class="music-info">
+          <div class="music-title" id="musicTitle">未播放</div>
+          <div class="music-sub" id="musicSub">點擊電台開始</div>
+        </div>
+      </div>
+      <div class="music-controls">
+        <button class="music-btn" onclick="musicPrev()">⏮</button>
+        <button class="music-btn primary" id="playBtn" onclick="musicToggle()">
+          <span class="icon-play">▶</span><span class="icon-pause">⏸</span>
+        </button>
+        <button class="music-btn" onclick="musicNext()">⏭</button>
+      </div>
+      <div class="music-stations" id="musicStations"></div>
+      <div class="music-extra">
+        <label>🔊</label>
+        <input type="range" class="vol-slider" id="volSlider" min="0" max="1" step="0.05" value="1" onchange="setVolume(this.value)">
+        <label>⏱</label>
+        <select class="sleep-select" id="sleepSelect" onchange="setSleepTimer(this.value)">
+          <option value="0">不定時</option>
+          <option value="30">30 分</option>
+          <option value="60">60 分</option>
+          <option value="90">90 分</option>
+        </select>
+      </div>
+      <audio id="audioPlayer" preload="none"></audio>
+      <div class="music-links">
+        <a class="music-link" href="https://www.881903.com/live/903" target="_blank">903 商台 ↗</a>
+        <a class="music-link" href="https://hksmedia.com/zh-Hant/audio" target="_blank">HKS Media ↗</a>
+        <a class="music-link" href="https://open.spotify.com" target="_blank">Spotify ↗</a>
+        <a class="music-link" href="https://music.youtube.com" target="_blank">YouTube Music ↗</a>
+      </div>
+      <div class="music-help" id="musicHelp">SomaFM / RTHK 可直接播放；903 / HKS Media / Spotify / YouTube Music 需另開。</div>
     </div>
-  </section>
+  </div>
 
 </main>
 
+<footer class="status">
+  <span id="statusLeft">準備中...</span>
+  <span class="status-right">
+    <span class="build-version" id="buildVersion">v2027.01.02f</span>
+    <span class="status-btn" id="nightToggleBtn" onclick="toggleNightManual()">🌙 夜間</span>
+    <span id="statusRight">下次更新 --:--</span>
+  </span>
+</footer>
+
+<!-- Calendar Day Modal -->
+<div class="modal" id="dayModal">
+  <div class="modal-backdrop" onclick="closeDayModal()"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modalDateTitle">—</div>
+      <button class="modal-close" onclick="closeDayModal()">×</button>
+    </div>
+    <ul class="modal-events" id="modalEvents"></ul>
+    <div class="modal-add">
+      <input type="text" id="modalEventInput" placeholder="新增事件，按 Enter..." onkeypress="if(event.keyCode===13)addEventFromModal()">
+      <button onclick="addEventFromModal()">新增</button>
+    </div>
+  </div>
+</div>
+
+<!-- Weather Forecast Modal -->
+<div class="modal" id="weatherModal">
+  <div class="modal-backdrop" onclick="closeWeatherModal()"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">天氣預報 · 今日 / 未來 3 日</div>
+      <button class="modal-close" onclick="closeWeatherModal()">×</button>
+    </div>
+    <div class="forecast-list" id="weatherForecastContent">
+      <div class="modal-empty">載入中...</div>
+    </div>
+  </div>
+</div>
+
+<!-- News Summary Modal -->
+<div class="modal" id="newsModal">
+  <div class="modal-backdrop" onclick="closeNewsModal()"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="newsModalTitle">新聞摘要</div>
+      <button class="modal-close" onclick="closeNewsModal()">×</button>
+    </div>
+    <div class="news-modal-body">
+      <div class="news-modal-meta" id="newsModalMeta"></div>
+      <div class="news-modal-summary" id="newsModalSummary"></div>
+      <div class="news-modal-actions">
+        <button onclick="closeNewsModal()">關閉</button>
+        <a id="newsModalLink" href="#" target="_blank">開啟原文 ↗</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Backup Modal -->
+<div class="modal" id="backupModal">
+  <div class="modal-backdrop" onclick="closeBackupModal()"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">備份 / 匯入資料</div>
+      <button class="modal-close" onclick="closeBackupModal()">×</button>
+    </div>
+    <div style="padding: 12px 16px;">
+      <textarea class="backup-textarea" id="backupTextarea" placeholder="按「匯出」生成 JSON/ICS，或貼上備份 JSON / ICS 後按「匯入」"></textarea>
+    </div>
+    <div class="backup-actions">
+      <button class="btn-secondary" onclick="exportData()">匯出 JSON</button>
+      <button class="btn-primary" onclick="importData()">匯入 JSON</button>
+      <button class="btn-secondary" onclick="exportICS()">匯出 ICS</button>
+      <button class="btn-primary" onclick="importICS()">匯入 ICS</button>
+    </div>
+  </div>
+</div>
+
+<!-- Night Dim Overlay -->
+<div id="nightOverlay" onclick="wakeNightOverlay()">
+  <div class="night-hint">夜間調暗中 · 點擊畫面暫時調亮 1 分鐘</div>
+</div>
+
 <script>
+/* ============================================================
+   嚴格 ES5，兼容 iOS 9.3.5 Safari
+   ============================================================ */
+
+var CONFIG = {
+  weatherProxy: 'https://calm-wildflower-49bf.lwkyle.workers.dev/?url=',
+  icsProxy: 'https://ics-proxy.lwkyle.workers.dev/',
+  icsUrl: '',
+  weather: { lat: 22.3193, lon: 114.1694, city: 'Hong Kong' },
+  refreshMinutes: 15,
+  stockTimeoutMs: 6000,
+  weatherTimeoutMs: 8000,
+  currencyTimeoutMs: 8000
+};
+
+var HK_HOLIDAYS = {
+  '2026-01-01': '元旦',
+  '2026-02-17': '年初一', '2026-02-18': '年初二', '2026-02-19': '年初三',
+  '2026-04-03': '耶穌受難節', '2026-04-04': '受難節翌日', '2026-04-06': '復活節星期一',
+  '2026-05-01': '勞動節', '2026-05-25': '佛誕', '2026-06-19': '端午節',
+  '2026-07-01': '香港特區成立紀念日', '2026-09-18': '中秋節翌日',
+  '2026-10-01': '國慶日', '2026-10-19': '重陽節',
+  '2026-12-25': '聖誕節', '2026-12-26': '聖誕節後第一個周日',
+  '2027-01-01': '元旦',
+  '2027-02-06': '年初一', '2027-02-07': '年初二', '2027-02-08': '年初三',
+  '2027-03-26': '耶穌受難節', '2027-03-27': '受難節翌日', '2027-03-29': '復活節星期一',
+  '2027-05-01': '勞動節', '2027-05-13': '佛誕', '2027-06-09': '端午節',
+  '2027-07-01': '香港特區成立紀念日', '2027-09-16': '中秋節翌日',
+  '2027-10-01': '國慶日', '2027-10-08': '重陽節',
+  '2027-12-25': '聖誕節', '2027-12-27': '聖誕節後第一個周日'
+};
+
+function $(id) { return document.getElementById(id); }
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function formatNum(n) {
+  if (isNaN(n)) return '--';
+  var s = n.toFixed(2), p = s.split('.'), i = p[0], neg = false;
+  if (i.charAt(0) === '-') { neg = true; i = i.substring(1); }
+  var r = i.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-' : '') + r + '.' + p[1];
+}
+function formatFx(n) {
+  if (isNaN(n)) return '--';
+  return n.toFixed(4);
+}
+function dateKey(y, m, d) { return y + '-' + pad2(m + 1) + '-' + pad2(d); }
+function todayKey() { var n = new Date(); return dateKey(n.getFullYear(), n.getMonth(), n.getDate()); }
+function nowTimeStr() { var d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()); }
+var TAG_TIMES = {};
+function relativeAge(ts) {
+  var diff = Date.now() - ts;
+  if (diff < 0) diff = 0;
+  var mins = Math.floor(diff / 60000);
+  if (mins < 1) return '剛剛';
+  if (mins < 60) return mins + ' 分鐘前';
+  var hrs = Math.floor(mins / 60);
+  if (hrs < 24) return hrs + ' 小時前';
+  return Math.floor(hrs / 24) + ' 天前';
+}
+function setAgeTag(id, ts) {
+  var tag = $(id);
+  if (!tag || !ts) return;
+  TAG_TIMES[id] = ts;
+  tag.textContent = '更新於 ' + relativeAge(ts);
+  tag.className = 'meta-tag info show';
+}
+function refreshAgeTags() {
+  for (var id in TAG_TIMES) {
+    if (!TAG_TIMES.hasOwnProperty(id)) continue;
+    var tag = $(id);
+    if (tag) tag.textContent = '更新於 ' + relativeAge(TAG_TIMES[id]);
+  }
+}
+setInterval(refreshAgeTags, 30000);
+
+function xhrGet(url, cb, timeoutMs) {
+  var xhr = new XMLHttpRequest();
+  var done = false;
+  function finish(err, data) { if (done) return; done = true; cb(err, data); }
+  xhr.open('GET', url, true);
+  try { xhr.timeout = timeoutMs || 8000; } catch (e) {}
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState === 4) {
+      if (xhr.status >= 200 && xhr.status < 300) finish(null, xhr.responseText);
+      else finish('HTTP ' + xhr.status);
+    }
+  };
+  xhr.ontimeout = function() { finish('timeout'); };
+  xhr.onerror = function() { finish('network'); };
+  try { xhr.send(); } catch (e) { finish('send err'); }
+}
+function fetchJsonViaWorker(targetUrl, cb, timeoutMs) {
+  var url = CONFIG.weatherProxy + encodeURIComponent(targetUrl);
+  xhrGet(url, function(err, data) {
+    if (err || !data) return cb(err || 'empty');
+    try { cb(null, JSON.parse(data)); } catch (e) { cb('parse error'); }
+  }, timeoutMs || 8000);
+}
+
+/* ---------- Online status ---------- */
+function updateOnlineStatus() {
+  var b = $('offlineBanner');
+  if (navigator.onLine) b.className = 'offline-banner';
+  else b.className = 'offline-banner show';
+}
+window.ononline = updateOnlineStatus;
+window.onoffline = updateOnlineStatus;
+updateOnlineStatus();
+
+/* ---------- DST helpers ---------- */
+function getUSOffsetHours(date) {
+  var y = date.getUTCFullYear();
+  var mar1 = new Date(Date.UTC(y, 2, 1));
+  var firstSunMar = 1 + ((7 - mar1.getUTCDay()) % 7);
+  var dstStart = Date.UTC(y, 2, firstSunMar + 7, 7, 0, 0);
+  var nov1 = new Date(Date.UTC(y, 10, 1));
+  var firstSunNov = 1 + ((7 - nov1.getUTCDay()) % 7);
+  var dstEnd = Date.UTC(y, 10, firstSunNov, 6, 0, 0);
+  var t = date.getTime();
+  return (t >= dstStart && t < dstEnd) ? -4 : -5;
+}
+function getUKOffsetHours(date) {
+  var y = date.getUTCFullYear();
+  var mar31 = new Date(Date.UTC(y, 2, 31));
+  var lastSunMar = 31 - (mar31.getUTCDay() % 7);
+  var dstStart = Date.UTC(y, 2, lastSunMar, 1, 0, 0);
+  var oct31 = new Date(Date.UTC(y, 9, 31));
+  var lastSunOct = 31 - (oct31.getUTCDay() % 7);
+  var dstEnd = Date.UTC(y, 9, lastSunOct, 1, 0, 0);
+  var t = date.getTime();
+  return (t >= dstStart && t < dstEnd) ? 1 : 0;
+}
+function formatHHMM(dt) {
+  return pad2(dt.getUTCHours()) + ':' + pad2(dt.getUTCMinutes());
+}
+function dateDiffLabel(localDate, targetUTCDateObj) {
+  var localKey = localDate.getFullYear() + '-' + pad2(localDate.getMonth() + 1) + '-' + pad2(localDate.getDate());
+  var tKey = targetUTCDateObj.getUTCFullYear() + '-' + pad2(targetUTCDateObj.getUTCMonth() + 1) + '-' + pad2(targetUTCDateObj.getUTCDate());
+  if (tKey === localKey) return '';
+  var l = new Date(localKey + 'T00:00:00Z').getTime();
+  var t = new Date(tKey + 'T00:00:00Z').getTime();
+  var diff = Math.round((t - l) / 86400000);
+  if (diff === 1) return '+1日';
+  if (diff === -1) return '-1日';
+  if (diff > 1) return '+' + diff + '日';
+  return diff + '日';
+}
+function updateWorldClock() {
+  var now = new Date();
+  var utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+  var lon = new Date(utcMs + getUKOffsetHours(now) * 3600000);
+  var nyc = new Date(utcMs + getUSOffsetHours(now) * 3600000);
+  $('lonTime').textContent = formatHHMM(lon);
+  $('nycTime').textContent = formatHHMM(nyc);
+  $('lonDayDiff').textContent = dateDiffLabel(now, lon);
+  $('nycDayDiff').textContent = dateDiffLabel(now, nyc);
+}
+
+/* ---------- Night dim overlay ---------- */
+var nightManual = false;
+var nightWakeUntil = 0;
+function isNightHours() {
+  var h = new Date().getHours();
+  return (h >= 22 || h < 7);
+}
+function updateNightOverlay() {
+  var overlay = $('nightOverlay');
+  if (!overlay) return;
+  var shouldDim = nightManual || isNightHours();
+  if (!shouldDim) { overlay.className = ''; return; }
+  if (Date.now() < nightWakeUntil) { overlay.className = ''; return; }
+  overlay.className = 'show';
+}
+function wakeNightOverlay() {
+  nightWakeUntil = Date.now() + 60000;
+  updateNightOverlay();
+}
+function toggleNightManual() {
+  nightManual = !nightManual;
+  if (!nightManual) nightWakeUntil = 0;
+  $('nightToggleBtn').textContent = nightManual ? '🌙 夜間(開)' : '🌙 夜間';
+  updateNightOverlay();
+}
+
+/* ---------- Clock + Day progress ---------- */
+var lastTodayKey = null;
+var lastReloadDate = todayKey();
+function updateClock() {
+  var now = new Date();
+  $('clock').textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds());
+  var days = ['日','一','二','三','四','五','六'];
+  $('date').textContent = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日 星期' + days[now.getDay()];
+  var secOfDay = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+  $('dayProgressBar').style.width = (secOfDay / 86400 * 100).toFixed(2) + '%';
+  var k = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
+  if (lastTodayKey !== null && lastTodayKey !== k) renderCalendar();
+  lastTodayKey = k;
+  updateWorldClock();
+  updateMarketCountdowns();
+  updateNightOverlay();
+  if (now.getHours() === 4 && now.getMinutes() === 0 && lastReloadDate !== k) {
+    lastReloadDate = k;
+    setTimeout(function() { location.reload(); }, 2000);
+  }
+}
+setInterval(updateClock, 1000);
+
+/* ============================================================
+   ICS Parser (純 ES5，無依賴)
+   ============================================================ */
+function parseICSDate(v) {
+  if (!v) return null;
+  v = String(v).trim();
+  var m = v.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?Z$/);
+  if (m) {
+    return new Date(Date.UTC(
+      parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10),
+      parseInt(m[4], 10), parseInt(m[5], 10), parseInt(m[6] || '0', 10)
+    ));
+  }
+  m = v.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?$/);
+  if (m) {
+    return new Date(
+      parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10),
+      parseInt(m[4], 10), parseInt(m[5], 10), parseInt(m[6] || '0', 10)
+    );
+  }
+  m = v.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if (m) {
+    return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+  }
+  return null;
+}
+
+function parseICS(icsText) {
+  if (!icsText || icsText.indexOf('BEGIN:VCALENDAR') === -1) return [];
+  var unfolded = icsText
+    .replace(/\r\n[ \t]/g, '')
+    .replace(/\n[ \t]/g, '')
+    .replace(/\r[ \t]/g, '');
+  var lines = unfolded.split(/\r\n|\n|\r/);
+  var events = [];
+  var cur = null;
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    var m = line.match(/^([A-Z0-9-]+)(;[^:]*)?:(.*)$/);
+    if (!m) continue;
+    var key = m[1], val = m[3];
+    if (key === 'BEGIN' && val === 'VEVENT') {
+      cur = {};
+    } else if (key === 'END' && val === 'VEVENT') {
+      if (cur && cur.summary && cur.start) events.push(cur);
+      cur = null;
+    } else if (cur) {
+      if (key === 'SUMMARY') {
+        cur.summary = val.replace(/\\,/g, ',').replace(/\\;/g, ';').replace(/\\n/gi, ' ');
+      } else if (key === 'DTSTART') {
+        cur.start = parseICSDate(val);
+      } else if (key === 'DTEND') {
+        cur.end = parseICSDate(val);
+      } else if (key === 'LOCATION') {
+        cur.location = val.replace(/\\,/g, ',').replace(/\\n/gi, ' ');
+      } else if (key === 'RRULE') {
+        cur.rrule = val;
+      } else if (key === 'STATUS') {
+        cur.status = val;
+      } else if (key === 'RECURRENCE-ID') {
+        cur.recurrenceId = val;
+      }
+    }
+  }
+  return events;
+}
+
+function expandRRULE(ev, minT, maxT) {
+  var out = [];
+  if (!ev || !ev.start) return out;
+  if (!ev.rrule) { out.push(ev); return out; }
+  var parts = {};
+  var arr = ev.rrule.split(';');
+  for (var i = 0; i < arr.length; i++) {
+    var kv = arr[i].split('=');
+    if (kv.length === 2) parts[kv[0]] = kv[1];
+  }
+  var freq = parts.FREQ;
+  if (!freq) { out.push(ev); return out; }
+  var interval = parseInt(parts.INTERVAL || '1', 10);
+  if (!interval || interval < 1) interval = 1;
+  var count = parts.COUNT ? parseInt(parts.COUNT, 10) : 0;
+  var until = parts.UNTIL ? parseICSDate(parts.UNTIL) : null;
+  var cur = new Date(ev.start.getTime());
+  var limit = count || 500;
+  for (var n = 0; n < limit; n++) {
+    if (cur.getTime() > maxT) break;
+    if (until && cur.getTime() > until.getTime()) break;
+    if (cur.getTime() >= minT) {
+      out.push({
+        summary: ev.summary,
+        start: new Date(cur.getTime()),
+        location: ev.location || ''
+      });
+    }
+    if (freq === 'DAILY') cur.setDate(cur.getDate() + interval);
+    else if (freq === 'WEEKLY') cur.setDate(cur.getDate() + 7 * interval);
+    else if (freq === 'MONTHLY') cur.setMonth(cur.getMonth() + interval);
+    else if (freq === 'YEARLY') cur.setFullYear(cur.getFullYear() + interval);
+    else break;
+  }
+  return out;
+}
+
+/* ---------- Google Calendar 快取 + 抓取（做法 B） ---------- */
+var GCAL_CACHE_KEY = 'ipad_gcal_events';
+
+function getGcalEvents() {
+  try {
+    var s = localStorage.getItem(GCAL_CACHE_KEY);
+    return s ? JSON.parse(s) : {};
+  } catch (e) { return {}; }
+}
+function saveGcalEvents(obj) {
+  try { localStorage.setItem(GCAL_CACHE_KEY, JSON.stringify(obj)); } catch (e) {}
+}
+
+function fetchGoogleCalendar() {
+  if (!CONFIG.icsProxy) return;
+  var base = CONFIG.icsProxy;
+  if (base.charAt(base.length - 1) !== '/') base += '/';
+
+  var url;
+  if (CONFIG.icsUrl) {
+    url = base + '?url=' + encodeURIComponent(CONFIG.icsUrl) + '&t=' + Date.now();
+  } else {
+    url = base + '?t=' + Date.now();
+  }
+
+  xhrGet(url, function(err, data) {
+    if (err || !data) return;
+    if (data.indexOf('BEGIN:VCALENDAR') === -1) return;
+
+    var events = parseICS(data);
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    var minT = today.getTime() - 86400000 * 7;
+    var maxT = today.getTime() + 86400000 * 60;
+
+    var map = {};
+    for (var i = 0; i < events.length; i++) {
+      var ev = events[i];
+      if (!ev.start || !ev.summary) continue;
+      if (ev.status === 'CANCELLED') continue;
+      if (ev.recurrenceId) continue;
+
+      var instances = expandRRULE(ev, minT, maxT);
+      for (var j = 0; j < instances.length; j++) {
+        var inst = instances[j];
+        var st = inst.start.getTime();
+        if (st < minT || st > maxT) continue;
+        var dk = dateKey(inst.start.getFullYear(), inst.start.getMonth(), inst.start.getDate());
+        if (!map[dk]) map[dk] = [];
+        var text = inst.summary;
+        if (inst.start.getHours() !== 0 || inst.start.getMinutes() !== 0) {
+          text = pad2(inst.start.getHours()) + ':' + pad2(inst.start.getMinutes()) + ' ' + text;
+        }
+        map[dk].push({ text: text, source: 'gcal' });
+      }
+    }
+    saveGcalEvents(map);
+    renderCalendar();
+  }, 10000);
+}
+
+/* ---------- Calendar (本地 + Google 合併) ---------- */
+var EVENTS_KEY = 'ipad_calendar_events';
+var viewYear = null, viewMonth = null, currentModalDate = null;
+
+function getEvents() {
+  try { var s = localStorage.getItem(EVENTS_KEY); return s ? JSON.parse(s) : {}; }
+  catch (e) { return {}; }
+}
+function saveEvents(obj) { try { localStorage.setItem(EVENTS_KEY, JSON.stringify(obj)); } catch (e) {} }
+function calPrevMonth() { viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } renderCalendar(); }
+function calNextMonth() { viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } renderCalendar(); }
+
+function findNextHoliday() {
+  var t = new Date().getTime();
+  var keys = [];
+  for (var k in HK_HOLIDAYS) if (HK_HOLIDAYS.hasOwnProperty(k)) keys.push(k);
+  keys.sort();
+  for (var i = 0; i < keys.length; i++) {
+    var parts = keys[i].split('-');
+    var dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+    if (dt.getTime() >= t) {
+      return { key: keys[i], name: HK_HOLIDAYS[keys[i]], days: Math.ceil((dt.getTime() - t) / 86400000) };
+    }
+  }
+  return null;
+}
+
+function getDueRecurringRemindersFor(dt) {
+  var items = getReminders();
+  var out = [];
+  var dk = dateKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
+  var dow = dt.getDay();
+  var dom = dt.getDate();
+  for (var i = 0; i < items.length; i++) {
+    var r = items[i];
+    if (!r.recur) continue;
+    var due = false;
+    if (r.recur === 'daily') due = (r.lastDone !== dk);
+    else if (r.recur === 'weekly') due = (r.createdDow === dow && r.lastDone !== dk);
+    else if (r.recur === 'monthly') due = (r.createdDom === dom && r.lastDone !== dk);
+    if (due) out.push({ index: i, text: r.text });
+  }
+  return out;
+}
+
+function renderTodayPanel() {
+  var panel = $('todayPanel');
+  var base = new Date();
+  var days = ['日','一','二','三','四','五','六'];
+  var eventsAll = getEvents();
+  var gcalAll = getGcalEvents();
+  var allRem = getReminders();
+  var pendingOneOff = [];
+  for (var p = 0; p < allRem.length; p++) {
+    if (!allRem[p].recur && !allRem[p].done) pendingOneOff.push(allRem[p]);
+  }
+  var html = '';
+  var hasAny = false;
+  var emptyStart = null, emptyEnd = null;
+  function flushEmptyRun() {
+    if (emptyStart === null) return;
+    var range = (emptyStart === emptyEnd) ? emptyStart : emptyStart + '–' + emptyEnd;
+    html += '<div class="today-day-header compact">' + range + ' · 暫無事件</div>';
+    emptyStart = null; emptyEnd = null;
+  }
+  for (var offset = 0; offset <= 6; offset++) {
+    var dt = new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset);
+    var dk = dateKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    var hol = HK_HOLIDAYS[dk];
+    var dayEvents = eventsAll[dk] || [];
+    var dayGcal = gcalAll[dk] || [];
+    var dueRecur = getDueRecurringRemindersFor(dt);
+    var showOneOff = (offset === 0 && pendingOneOff.length > 0);
+    var dayHas = (dayEvents.length || dayGcal.length || dueRecur.length || showOneOff || hol);
+    var dateStr = (dt.getMonth() + 1) + '/' + dt.getDate();
+    if (offset > 0 && !dayHas) {
+      if (emptyStart === null) emptyStart = dateStr;
+      emptyEnd = dateStr;
+      continue;
+    }
+    flushEmptyRun();
+    var label = '';
+    if (offset === 0) label = '今日';
+    else if (offset === 1) label = '明日';
+    else if (offset === 2) label = '後日';
+    else label = '星期' + days[dt.getDay()];
+    if (dayHas) hasAny = true;
+    html += '<div class="today-day-header">' + label + ' · ' + dateStr + (hol ? ' · ' + esc(hol) : '') + '</div>';
+    for (var j = 0; j < dayEvents.length; j++) {
+      html += '<div class="today-item"><span class="today-dot ev"></span>' + esc(dayEvents[j].text) + '</div>';
+    }
+    for (var g = 0; g < dayGcal.length; g++) {
+      html += '<div class="today-item"><span class="today-dot gcal"></span>' + esc(dayGcal[g].text) + '</div>';
+    }
+    for (var k = 0; k < dueRecur.length; k++) {
+      html += '<div class="today-item due"><span class="today-dot rem"></span>' + esc(dueRecur[k].text) + '</div>';
+    }
+    if (showOneOff) {
+      for (var q = 0; q < pendingOneOff.length; q++) {
+        html += '<div class="today-item due"><span class="today-dot rem"></span>' + esc(pendingOneOff[q].text) + '</div>';
+      }
+    }
+    if (!dayEvents.length && !dayGcal.length && !dueRecur.length && !showOneOff && hol) {
+      html += '<div class="today-item"><span class="today-dot hol"></span>公眾假期</div>';
+    }
+    if (offset === 0 && !dayHas) {
+      html += '<div class="today-item" style="color:#5c6878;">今日暫無事件或提醒</div>';
+    }
+  }
+  flushEmptyRun();
+  var nextHol = findNextHoliday();
+  if (nextHol) {
+    html += '<div class="today-item" style="color:#ff9b9b;margin-top:3px;"><span class="today-dot hol"></span>下個假期：' + esc(nextHol.name) + '（' + nextHol.days + ' 日後）</div>';
+  }
+  panel.innerHTML = html;
+}
+
+/* ---------- Due reminder chime ---------- */
+var chimeCtx = null;
+function initChime() {
+  if (chimeCtx) return;
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) chimeCtx = new AC();
+  } catch (e) {}
+  setTimeout(checkDueChime, 400);
+}
+document.addEventListener('touchstart', initChime, true);
+document.addEventListener('click', initChime, true);
+function playDueChime() {
+  if (!chimeCtx) return;
+  try {
+    if (chimeCtx.state === 'suspended' && chimeCtx.resume) chimeCtx.resume();
+    var notes = [880, 1174.66];
+    var t = chimeCtx.currentTime;
+    for (var i = 0; i < notes.length; i++) {
+      var o = chimeCtx.createOscillator();
+      var g = chimeCtx.createGain();
+      o.type = 'sine';
+      o.frequency.value = notes[i];
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.12, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+      o.connect(g);
+      g.connect(chimeCtx.destination);
+      o.start(t);
+      o.stop(t + 0.4);
+      t += 0.18;
+    }
+  } catch (e) {}
+}
+function checkDueChime() {
+  var now = new Date();
+  var h = now.getHours();
+  if (h >= 22 || h < 7) return;
+  var items = getReminders();
+  var today = todayKey();
+  var dow = now.getDay(), dom = now.getDate();
+  var due = 0;
+  for (var i = 0; i < items.length; i++) {
+    var r = items[i];
+    if (!r.recur) { if (!r.done) due++; }
+    else if (r.lastDone !== today) {
+      if (r.recur === 'daily') due++;
+      else if (r.recur === 'weekly' && r.createdDow === dow) due++;
+      else if (r.recur === 'monthly' && r.createdDom === dom) due++;
+    }
+  }
+  if (!due) return;
+  var last = 0;
+  try { last = parseInt(localStorage.getItem('ipad_last_due_chime') || '0', 10); } catch (e) {}
+  if (Date.now() - last < 3600000) return;
+  if (!chimeCtx) return;
+  playDueChime();
+  try { localStorage.setItem('ipad_last_due_chime', String(Date.now())); } catch (e) {}
+}
+setInterval(checkDueChime, 60000);
+
+function renderCalendar() {
+  var now = new Date();
+  if (viewYear === null || viewMonth === null) { viewYear = now.getFullYear(); viewMonth = now.getMonth(); }
+  var year = viewYear, month = viewMonth;
+  var todayY = now.getFullYear(), todayM = now.getMonth(), todayD = now.getDate();
+  var firstDay = new Date(year, month, 1).getDay();
+  var daysInMonth = new Date(year, month + 1, 0).getDate();
+  var events = getEvents();
+  var gcalAll = getGcalEvents();
+  var dayNames = ['日','一','二','三','四','五','六'];
+  var html = '';
+  for (var d = 0; d < 7; d++) html += '<div class="cal-cell header">' + dayNames[d] + '</div>';
+  for (var i = 0; i < firstDay; i++) html += '<div class="cal-cell empty"></div>';
+  for (var d2 = 1; d2 <= daysInMonth; d2++) {
+    var key = dateKey(year, month, d2);
+    var hasLocal = events[key] && events[key].length > 0;
+    var hasGcal = gcalAll[key] && gcalAll[key].length > 0;
+    var hasEv = hasLocal || hasGcal;
+    var isHol = !!HK_HOLIDAYS[key];
+    var cls = 'cal-cell';
+    if (year === todayY && month === todayM && d2 === todayD) cls += ' today';
+    if (isHol) cls += ' holiday';
+    if (hasEv) cls += ' has-events';
+    html += '<div class="' + cls + '" data-date="' + key + '">' + d2 + '</div>';
+  }
+  $('calendar').innerHTML = html;
+  $('calTitle').textContent = year + '年' + (month + 1) + '月';
+  var cells = $('calendar').getElementsByClassName('cal-cell');
+  for (var c = 0; c < cells.length; c++) {
+    var cell = cells[c];
+    var dd = cell.getAttribute('data-date');
+    if (dd) cell.onclick = (function(k) { return function() { openDayModal(k); }; })(dd);
+  }
+  renderTodayPanel();
+}
+
+function openDayModal(dateStr) {
+  currentModalDate = dateStr;
+  var parts = dateStr.split('-');
+  var y = parseInt(parts[0], 10), m = parseInt(parts[1], 10), d = parseInt(parts[2], 10);
+  var days = ['日','一','二','三','四','五','六'];
+  var wd = new Date(y, m - 1, d).getDay();
+  var title = y + '年' + m + '月' + d + '日 · 星期' + days[wd];
+  if (HK_HOLIDAYS[dateStr]) title += ' · ' + HK_HOLIDAYS[dateStr];
+  $('modalDateTitle').textContent = title;
+  $('dayModal').className = 'modal open';
+  renderModalEvents();
+  setTimeout(function() { try { $('modalEventInput').focus(); } catch (e) {} }, 120);
+}
+function closeDayModal() { $('dayModal').className = 'modal'; currentModalDate = null; }
+
+function renderModalEvents() {
+  var list = $('modalEvents');
+  var events = getEvents();
+  var gcalAll = getGcalEvents();
+  var arr = (currentModalDate && events[currentModalDate]) ? events[currentModalDate] : [];
+  var garr = (currentModalDate && gcalAll[currentModalDate]) ? gcalAll[currentModalDate] : [];
+  if (!arr.length && !garr.length) {
+    list.innerHTML = '<li class="modal-empty">此日暫無事件</li>';
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < arr.length; i++) {
+    html += '<li><span class="modal-ev-text">' + esc(arr[i].text) + '</span>' +
+      '<span class="modal-ev-del" onclick="deleteEvent(' + i + ')">×</span></li>';
+  }
+  for (var j = 0; j < garr.length; j++) {
+    html += '<li><span class="modal-gcal-tag">Google</span><span class="modal-ev-text">' + esc(garr[j].text) + '</span></li>';
+  }
+  list.innerHTML = html;
+}
+
+function addEventFromModal() {
+  var input = $('modalEventInput');
+  var text = input.value.trim();
+  if (!text || !currentModalDate) return;
+  var events = getEvents();
+  if (!events[currentModalDate]) events[currentModalDate] = [];
+  events[currentModalDate].push({ text: text });
+  saveEvents(events);
+  input.value = '';
+  renderModalEvents();
+  renderCalendar();
+}
+function deleteEvent(i) {
+  if (!currentModalDate) return;
+  var events = getEvents();
+  if (events[currentModalDate]) {
+    events[currentModalDate].splice(i, 1);
+    if (events[currentModalDate].length === 0) delete events[currentModalDate];
+    saveEvents(events);
+    renderModalEvents();
+    renderCalendar();
+  }
+}
+
+/* ---------- Reminders ---------- */
+function getReminders() {
+  try { var s = localStorage.getItem('ipad_reminders'); return s ? JSON.parse(s) : []; }
+  catch (e) { return []; }
+}
+function saveReminders(arr) { try { localStorage.setItem('ipad_reminders', JSON.stringify(arr)); } catch (e) {} }
+
+function loadReminders() {
+  var list = $('reminderList');
+  var items = getReminders();
+  if (!items.length) {
+    list.innerHTML = '<li class="reminder-empty">暫無提醒，於上方輸入新增</li>';
+    renderTodayPanel();
+    return;
+  }
+  var today = todayKey();
+  var html = '';
+  for (var i = 0; i < items.length; i++) {
+    var r = items[i];
+    var isDoneToday = r.recur ? (r.lastDone === today) : !!r.done;
+    var isDueNow = false;
+    if (!r.recur && !r.done) isDueNow = true;
+    if (r.recur && !isDoneToday) {
+      var nowDow = new Date().getDay(), nowDom = new Date().getDate();
+      if (r.recur === 'daily') isDueNow = true;
+      else if (r.recur === 'weekly') isDueNow = (r.createdDow === nowDow);
+      else if (r.recur === 'monthly') isDueNow = (r.createdDom === nowDom);
+    }
+    var recurLabel = '';
+    if (r.recur === 'daily') recurLabel = '每天';
+    else if (r.recur === 'weekly') recurLabel = '每週';
+    else if (r.recur === 'monthly') recurLabel = '每月';
+    html += '<li data-i="' + i + '"' + (isDoneToday ? ' class="done"' : (isDueNow ? ' class="due"' : '')) + '>' +
+      '<span class="reminder-check">✓</span>' +
+      '<span class="reminder-text">' + esc(r.text) + '</span>' +
+      (recurLabel ? '<span class="reminder-recur-tag">' + recurLabel + '</span>' : '') +
+      '<span class="reminder-del">×</span></li>';
+  }
+  list.innerHTML = html;
+  var lis = list.getElementsByTagName('li');
+  for (var j = 0; j < lis.length; j++) {
+    (function(li) {
+      li.onclick = function(e) {
+        var t = e.target;
+        var idx = parseInt(li.getAttribute('data-i'), 10);
+        if (t.className === 'reminder-del') deleteReminder(idx);
+        else toggleReminder(idx);
+      };
+    })(lis[j]);
+  }
+  renderTodayPanel();
+}
+function addReminder() {
+  var input = $('reminderInput');
+  var text = input.value.trim();
+  if (!text) return;
+  var recur = $('reminderRecur').value;
+  var items = getReminders();
+  var now = new Date();
+  items.unshift({
+    text: text, done: false, recur: recur, lastDone: '',
+    createdDow: now.getDay(), createdDom: now.getDate()
+  });
+  saveReminders(items);
+  input.value = '';
+  $('reminderRecur').value = '';
+  loadReminders();
+}
+function toggleReminder(i) {
+  var items = getReminders();
+  if (!items[i]) return;
+  var r = items[i];
+  var today = todayKey();
+  if (r.recur) {
+    if (r.lastDone === today) r.lastDone = '';
+    else r.lastDone = today;
+  } else {
+    r.done = !r.done;
+  }
+  saveReminders(items);
+  loadReminders();
+}
+function deleteReminder(i) {
+  var items = getReminders();
+  items.splice(i, 1);
+  saveReminders(items);
+  loadReminders();
+}
+
+/* ---------- Backup Modal (JSON + ICS) ---------- */
+function openBackupModal() {
+  $('backupModal').className = 'modal open';
+  $('backupTextarea').value = '';
+  setTimeout(function() { try { $('backupTextarea').focus(); } catch (e) {} }, 100);
+}
+function closeBackupModal() { $('backupModal').className = 'modal'; }
+function exportData() {
+  var data = { exportedAt: new Date().toISOString(), events: getEvents(), reminders: getReminders() };
+  $('backupTextarea').value = JSON.stringify(data, null, 2);
+}
+function importData() {
+  var raw = $('backupTextarea').value.trim();
+  if (!raw) { alert('請先貼上備份 JSON'); return; }
+  if (raw.indexOf('BEGIN:VCALENDAR') !== -1) {
+    importICS();
+    return;
+  }
+  try {
+    var data = JSON.parse(raw);
+    if (data.events && typeof data.events === 'object') saveEvents(data.events);
+    if (data.reminders && typeof data.reminders === 'object') saveReminders(data.reminders);
+    loadReminders();
+    renderCalendar();
+    alert('匯入成功');
+    closeBackupModal();
+  } catch (e) {
+    alert('JSON 格式錯誤：' + e.message);
+  }
+}
+function addOneDayStr(y, m, d) {
+  var dt = new Date(y, m, d + 1);
+  return dt.getFullYear() + pad2(dt.getMonth() + 1) + pad2(dt.getDate());
+}
+function exportICS() {
+  var events = getEvents();
+  var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//iPad Dashboard//ZH//'];
+  var keys = [];
+  for (var k in events) if (events.hasOwnProperty(k)) keys.push(k);
+  keys.sort();
+  for (var i = 0; i < keys.length; i++) {
+    var key = keys[i];
+    var parts = key.split('-');
+    var y = parseInt(parts[0], 10), m = parseInt(parts[1], 10) - 1, d = parseInt(parts[2], 10);
+    var dtStart = y + pad2(m + 1) + pad2(d);
+    var dtEnd = addOneDayStr(y, m, d);
+    var arr = events[key];
+    for (var j = 0; j < arr.length; j++) {
+      lines.push('BEGIN:VEVENT');
+      lines.push('UID:' + key + '-' + j + '@ipad-dashboard');
+      lines.push('DTSTART;VALUE=DATE:' + dtStart);
+      lines.push('DTEND;VALUE=DATE:' + dtEnd);
+      lines.push('SUMMARY:' + String(arr[j].text).replace(/\\/g, '\\\\').replace(/,/g, '\\,').replace(/;/g, '\\;').replace(/\n/g, '\\n'));
+      lines.push('END:VEVENT');
+    }
+  }
+  lines.push('END:VCALENDAR');
+  $('backupTextarea').value = lines.join('\r\n');
+}
+function importICS() {
+  var raw = $('backupTextarea').value.trim();
+  if (raw.indexOf('BEGIN:VCALENDAR') === -1) {
+    alert('請貼上 ICS 內容（需包含 BEGIN:VCALENDAR）');
+    return;
+  }
+  var parsed = parseICS(raw);
+  if (!parsed.length) { alert('未找到任何事件'); return; }
+  var events = getEvents();
+  var today = new Date();
+  today.setHours(0, 0, 0, 0);
+  var minT = today.getTime() - 86400000 * 365;
+  var maxT = today.getTime() + 86400000 * 730;
+  var added = 0;
+  for (var i = 0; i < parsed.length; i++) {
+    var ev = parsed[i];
+    if (!ev.start || !ev.summary) continue;
+    if (ev.status === 'CANCELLED') continue;
+    var insts = expandRRULE(ev, minT, maxT);
+    for (var j = 0; j < insts.length; j++) {
+      var inst = insts[j];
+      var dk = dateKey(inst.start.getFullYear(), inst.start.getMonth(), inst.start.getDate());
+      if (!events[dk]) events[dk] = [];
+      var txt = inst.summary;
+      if (inst.start.getHours() !== 0 || inst.start.getMinutes() !== 0) {
+        txt = pad2(inst.start.getHours()) + ':' + pad2(inst.start.getMinutes()) + ' ' + txt;
+      }
+      var dup = false;
+      for (var z = 0; z < events[dk].length; z++) {
+        if (events[dk][z].text === txt) { dup = true; break; }
+      }
+      if (!dup) {
+        events[dk].push({ text: txt });
+        added++;
+      }
+    }
+  }
+  saveEvents(events);
+  renderCalendar();
+  alert('匯入 ' + added + ' 個事件');
+  closeBackupModal();
+}
+
+/* ---------- Music collapse ---------- */
+var MUSIC_OPEN_KEY = 'ipad_music_open';
+function setMusicOpen(open, persist) {
+  var card = $('musicCard');
+  if (!card) return;
+  card.className = 'card card-music ' + (open ? 'expanded' : 'collapsed');
+  if (persist) {
+    try { localStorage.setItem(MUSIC_OPEN_KEY, open ? '1' : '0'); } catch (e) {}
+  }
+}
+function expandMusic() { setMusicOpen(true, true); }
+function collapseMusic() { setMusicOpen(false, true); }
+function syncMiniMusic() {
+  var t = $('musicTitle'), s = $('musicSub');
+  var mt = $('miniMusicTitle'), ms = $('miniMusicSub');
+  if (t && mt) mt.textContent = t.textContent;
+  if (s && ms) ms.textContent = s.textContent;
+}
+setInterval(syncMiniMusic, 1000);
+
+/* ---------- Music ---------- */
+var playlist = [
+  { id: 'groovesalad', title: 'Groove Salad',  artist: 'SomaFM Chill',   src: 'http://ice1.somafm.com/groovesalad-128-mp3', type: 'somafm' },
+  { id: 'lush',        title: 'Lush',          artist: 'SomaFM Vocals',  src: 'http://ice1.somafm.com/lush-128-mp3', type: 'somafm' },
+  { id: 'secretagent', title: 'Secret Agent',  artist: 'SomaFM Lounge',  src: 'http://ice1.somafm.com/secretagent-128-mp3', type: 'somafm' },
+  { id: 'rthk1',       title: 'RTHK 第一台',   artist: 'RTHK',           src: 'http://stm.rthk.hk/radio1', type: 'radio' },
+  { id: 'rthk2',       title: 'RTHK 第二台',   artist: 'RTHK',           src: 'http://stm.rthk.hk/radio2', type: 'radio' },
+  { id: 'rthk3',       title: 'RTHK 第三台',   artist: 'RTHK',           src: 'http://stm.rthk.hk/radio3', type: 'radio' },
+  { id: 'rthk5',       title: 'RTHK 第五台',   artist: 'RTHK',           src: 'http://stm.rthk.hk/radio5', type: 'radio' },
+  { id: 'rthk31',      title: 'RTHK 31',       artist: 'RTHK',           src: 'http://stm.rthk.hk/radio31', type: 'radio' }
+];
+var currentTrack = 0;
+var audio = $('audioPlayer');
+var sleepTimer = null;
+var nowPlayingTimer = null;
+
+function loadTrack(i) {
+  if (i < 0) i = playlist.length - 1;
+  if (i >= playlist.length) i = 0;
+  currentTrack = i;
+  audio.src = playlist[i].src;
+  $('musicTitle').textContent = playlist[i].title;
+  $('musicSub').textContent = playlist[i].artist;
+  renderStations();
+  clearInterval(nowPlayingTimer);
+  nowPlayingTimer = null;
+}
+function tryPlay() {
+  try { audio.load(); } catch (e) {}
+  try {
+    var p = audio.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(function(err) {
+        $('musicSub').textContent = '無法播放 — ' + (err && err.message ? err.message : 'iOS 限制');
+      });
+    }
+  } catch (e) { $('musicSub').textContent = '無法播放'; }
+}
+function musicToggle() { if (audio.paused) tryPlay(); else audio.pause(); }
+function musicPrev() { var was = !audio.paused; loadTrack(currentTrack - 1); if (was) tryPlay(); }
+function musicNext() { var was = !audio.paused; loadTrack(currentTrack + 1); if (was) tryPlay(); }
+function playStation(i) { loadTrack(i); tryPlay(); }
+function renderStations() {
+  var container = $('musicStations'), html = '';
+  for (var i = 0; i < playlist.length; i++) {
+    var cls = 'station-pill' + (i === currentTrack ? ' active' : '');
+    html += '<span class="' + cls + '" onclick="playStation(' + i + ')">' + esc(playlist[i].title) + '</span>';
+  }
+  container.innerHTML = html;
+}
+function setVolume(v) { try { audio.volume = parseFloat(v); } catch (e) {} }
+function setSleepTimer(min) {
+  if (sleepTimer) { clearTimeout(sleepTimer); sleepTimer = null; }
+  var m = parseInt(min, 10);
+  if (!m) return;
+  $('musicSub').textContent = '睡眠定時 ' + m + ' 分鐘';
+  sleepTimer = setTimeout(function() {
+    audio.pause();
+    $('musicSub').textContent = '睡眠定時結束 — 已暫停';
+    $('sleepSelect').value = '0';
+  }, m * 60000);
+}
+function fetchNowPlaying(track) {
+  if (!track || track.type !== 'somafm') return;
+  fetchJsonViaWorker('https://somafm.com/songs/' + track.id + '.json', function(err, json) {
+    if (err || !json) return;
+    var songs = json.songs || json;
+    if (songs && songs.length) {
+      var s = songs[0];
+      var artist = s.artist || '', title = s.title || '';
+      if (artist || title) {
+        $('musicSub').textContent = track.artist + ' · ' + (artist ? artist + ' - ' : '') + title;
+      }
+    }
+  }, 6000);
+}
+audio.onplay = function() {
+  $('playBtn').className = 'music-btn primary playing';
+  $('miniPlayBtn').className = 'mini-music-btn primary playing';
+  $('musicSub').textContent = playlist[currentTrack].artist + ' · 播放中';
+  clearInterval(nowPlayingTimer);
+  if (playlist[currentTrack].type === 'somafm') {
+    fetchNowPlaying(playlist[currentTrack]);
+    nowPlayingTimer = setInterval(function() { fetchNowPlaying(playlist[currentTrack]); }, 45000);
+  }
+};
+audio.onpause = function() {
+  $('playBtn').className = 'music-btn primary';
+  $('miniPlayBtn').className = 'mini-music-btn primary';
+  $('musicSub').textContent = playlist[currentTrack].artist + ' · 已暫停';
+  clearInterval(nowPlayingTimer); nowPlayingTimer = null;
+};
+audio.onended = function() { musicNext(); tryPlay(); };
+audio.onerror = function() {
+  var e = audio.error, msg = 'unknown';
+  if (e) {
+    if (e.code === 1) msg = 'ABORTED';
+    else if (e.code === 2) msg = 'NETWORK';
+    else if (e.code === 3) msg = 'DECODE';
+    else if (e.code === 4) msg = 'SRC_NOT_SUPPORTED';
+  }
+  $('musicSub').textContent = '無法播放 — ' + msg + '（可試其他電台）';
+};
+
+/* ---------- Weather + 3-day forecast modal ---------- */
+var WEATHER_CACHE_KEY = 'ipad_weather_cache_v1';
+var lastWeatherData = null;
+
+function weatherCodeToIcon(code) {
+  if (code === 0) return '☀️';
+  if (code <= 3) return '⛅';
+  if (code === 45 || code === 48) return '🌫️';
+  if (code >= 51 && code <= 57) return '🌦️';
+  if (code >= 61 && code <= 67) return '🌧️';
+  if (code >= 71 && code <= 77) return '🌨️';
+  if (code >= 80 && code <= 82) return '🌧️';
+  if (code >= 95) return '⛈️';
+  return '🌤️';
+}
+function weatherCodeToText(code) {
+  if (code === 0) return '晴朗';
+  if (code <= 2) return '大致天晴';
+  if (code === 3) return '多雲';
+  if (code === 45 || code === 48) return '有霧';
+  if (code >= 51 && code <= 57) return '毛毛雨';
+  if (code >= 61 && code <= 67) return '有雨';
+  if (code >= 71 && code <= 77) return '有雪';
+  if (code >= 80 && code <= 82) return '陣雨';
+  if (code >= 95) return '雷暴';
+  return '多雲';
+}
+function saveWeatherCache(data) {
+  try { localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: data })); } catch (e) {}
+}
+function loadWeatherCache() {
+  try { var s = localStorage.getItem(WEATHER_CACHE_KEY); return s ? JSON.parse(s).data : null; }
+  catch (e) { return null; }
+}
+function applyWeatherData(json) {
+  if (!json) return;
+  lastWeatherData = json;
+  var cur = json.current || json.current_weather;
+  if (!cur) return;
+  var temp = (cur.temperature_2m !== undefined) ? cur.temperature_2m : cur.temperature;
+  var code = (cur.weather_code !== undefined) ? cur.weather_code : cur.weathercode;
+  $('weatherIcon').textContent = weatherCodeToIcon(code);
+  $('weatherTemp').textContent = Math.round(temp) + '°C';
+  $('weatherCity').textContent = CONFIG.weather.city;
+
+  var parts = [];
+  if (cur.relative_humidity_2m !== undefined) parts.push('濕 ' + Math.round(cur.relative_humidity_2m) + '%');
+  if (cur.wind_speed_10m !== undefined) parts.push('風 ' + Math.round(cur.wind_speed_10m) + 'km/h');
+  if (json.daily && json.daily.precipitation_probability_max && json.daily.precipitation_probability_max.length > 1) {
+    var tomRain = json.daily.precipitation_probability_max[1];
+    if (tomRain !== null && tomRain !== undefined) parts.push('明雨 ' + Math.round(tomRain) + '%');
+  }
+  $('weatherDetail').textContent = parts.join(' · ');
+  if ($('weatherModal').className.indexOf('open') !== -1) renderWeatherForecast();
+}
+function fetchWeather() {
+  var w = CONFIG.weather;
+  var target = 'https://api.open-meteo.com/v1/forecast?latitude=' + w.lat +
+    '&longitude=' + w.lon +
+    '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m' +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+    '&timezone=auto&forecast_days=4';
+  fetchJsonViaWorker(target, function(err, json) {
+    if (err || !json) return;
+    applyWeatherData(json);
+    saveWeatherCache(json);
+  }, CONFIG.weatherTimeoutMs);
+}
+function renderWeatherForecast() {
+  var box = $('weatherForecastContent');
+  if (!lastWeatherData || !lastWeatherData.daily) {
+    box.innerHTML = '<div class="modal-empty">暫無天氣資料</div>';
+    return;
+  }
+  var daily = lastWeatherData.daily;
+  var cur = lastWeatherData.current || lastWeatherData.current_weather || {};
+  var days = ['日','一','二','三','四','五','六'];
+  var html = '';
+  var curParts = [];
+  if (cur.temperature_2m !== undefined) curParts.push('現在 ' + Math.round(cur.temperature_2m) + '°C');
+  if (cur.apparent_temperature !== undefined) curParts.push('體感 ' + Math.round(cur.apparent_temperature) + '°');
+  if (cur.relative_humidity_2m !== undefined) curParts.push('濕度 ' + Math.round(cur.relative_humidity_2m) + '%');
+  if (cur.wind_speed_10m !== undefined) curParts.push('風速 ' + Math.round(cur.wind_speed_10m) + ' km/h');
+  html += '<div style="margin-bottom:10px;color:#8bb8f8;font-size:0.92em;">' + curParts.join(' · ') + '</div>';
+
+  var labels = ['今日', '明日', '後日', '大後日'];
+  var count = Math.min(daily.time ? daily.time.length : 0, 4);
+  for (var i = 0; i < count; i++) {
+    var dateStr = daily.time[i] || '';
+    var parts = dateStr.split('-');
+    var label = labels[i] || '';
+    if (i >= 1 && parts.length === 3) {
+      var dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+      var m = parseInt(parts[1], 10), d = parseInt(parts[2], 10);
+      label = label + ' (' + m + '/' + d + ' 週' + days[dt.getDay()] + ')';
+    }
+    var code = daily.weather_code ? daily.weather_code[i] : 0;
+    var tmax = daily.temperature_2m_max ? daily.temperature_2m_max[i] : null;
+    var tmin = daily.temperature_2m_min ? daily.temperature_2m_min[i] : null;
+    var rain = daily.precipitation_probability_max ? daily.precipitation_probability_max[i] : null;
+    html += '<div class="forecast-row">' +
+      '<div class="forecast-day">' + esc(label) + '</div>' +
+      '<div class="forecast-icon">' + weatherCodeToIcon(code) + '</div>' +
+      '<div class="forecast-desc">' + weatherCodeToText(code) + '</div>' +
+      '<div class="forecast-temp">' +
+        (tmin !== null ? Math.round(tmin) : '--') + '–' + (tmax !== null ? Math.round(tmax) : '--') + '°' +
+      '</div>' +
+      '<div class="forecast-rain">' + (rain !== null && rain !== undefined ? '雨 ' + Math.round(rain) + '%' : '') + '</div>' +
+      '</div>';
+  }
+  box.innerHTML = html || '<div class="modal-empty">暫無預報資料</div>';
+}
+function openWeatherModal() {
+  $('weatherModal').className = 'modal open';
+  renderWeatherForecast();
+}
+function closeWeatherModal() { $('weatherModal').className = 'modal'; }
+
+function fetchHkoWarning() {
+  var target = 'https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=tc';
+  fetchJsonViaWorker(target, function(err, json) {
+    var badge = $('hkoBadge');
+    if (err || !json) { badge.className = 'hko-badge'; return; }
+    var names = [];
+    for (var k in json) {
+      if (!json.hasOwnProperty(k)) continue;
+      var item = json[k];
+      if (item && item.name && item.actionCode !== 'CANCEL') names.push(item.name);
+    }
+    if (names.length) {
+      badge.textContent = '⚠️ ' + names.join(' / ');
+      badge.className = 'hko-badge show';
+    } else badge.className = 'hko-badge';
+  }, 8000);
+}
+
+/* ---------- News ---------- */
+var newsDone = false;
+var NEWS_CACHE_KEY = 'ipad_news_json_cache_v4';
+var flatNewsItems = [];
+
+function loadNewsCache() {
+  try { var s = localStorage.getItem(NEWS_CACHE_KEY); return s ? JSON.parse(s) : null; }
+  catch (e) { return null; }
+}
+function saveNewsCache(items, updatedAt) {
+  try { localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify({ ts: Date.now(), updatedAt: updatedAt || '', items: items })); } catch (e) {}
+}
+function fetchNews() {
+  newsDone = false;
+  var urls = ['./news.json', './docs/news.json'];
+  var idx = 0;
+  function finish() { $('newsRefreshBtn').className = 'mini-btn'; }
+  function tryNext() {
+    if (idx >= urls.length) {
+      $('newsList').innerHTML = '<div class="news-col"><div class="news-empty">未能獲取新聞 — 請確認 GitHub Actions 已生成 news.json</div></div>';
+      finish(); newsDone = true; checkAllDone(); return;
+    }
+    var url = urls[idx] + '?t=' + Date.now();
+    idx++;
+    xhrGet(url, function(err, data) {
+      if (err || !data) { tryNext(); return; }
+      try {
+        var json = JSON.parse(data);
+        var items = json.items || [];
+        if (!items.length) { tryNext(); return; }
+        renderNewsFromJson(items);
+        saveNewsCache(items, json.updatedAt);
+        $('newsCacheTag').className = 'meta-tag';
+        updateNewsTimestamp(json.updatedAt);
+        finish(); newsDone = true; checkAllDone();
+      } catch (e) { tryNext(); }
+    }, 8000);
+  }
+  tryNext();
+}
+function updateNewsTimestamp(isoStr) {
+  if (!isoStr) { $('newsUpdatedTag').className = 'meta-tag info'; return; }
+  var d = new Date(isoStr);
+  if (isNaN(d.getTime())) { $('newsUpdatedTag').className = 'meta-tag info'; return; }
+  setAgeTag('newsUpdatedTag', d.getTime());
+}
+function renderNewsFromJson(items) {
+  if (!items || !items.length) {
+    $('newsList').innerHTML = '<div class="news-col"><div class="news-empty">暫無新聞</div></div>'; return;
+  }
+  flatNewsItems = items;
+  var groups = [], seen = {};
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i], cat = it.category || '新聞';
+    if (!seen[cat]) { seen[cat] = { name: cat, cls: categoryToClass(cat), items: [] }; groups.push(seen[cat]); }
+    seen[cat].items.push({ idx: i, title: it.title, link: it.link });
+  }
+  var half = Math.ceil(groups.length / 2);
+  var left = groups.slice(0, half), right = groups.slice(half);
+  function renderCol(gs) {
+    var h = '';
+    for (var i = 0; i < gs.length; i++) {
+      var g = gs[i];
+      for (var j = 0; j < g.items.length; j++) {
+        h += '<div class="news-item">' +
+          '<span class="news-cat cat-' + g.cls + '">' + g.name + '</span>' +
+          '<a href="javascript:void(0)" onclick="openNewsModal(' + g.items[j].idx + '); return false;">' + esc(g.items[j].title) + '</a></div>';
+      }
+    }
+    return h;
+  }
+  $('newsList').innerHTML = '<div class="news-col">' + renderCol(left) + '</div><div class="news-col">' + renderCol(right) + '</div>';
+}
+function categoryToClass(cat) {
+  if (cat.indexOf('港聞') !== -1) return 'news';
+  if (cat.indexOf('財經') !== -1) return 'finance';
+  if (cat.indexOf('地產') !== -1) return 'finance';
+  if (cat.indexOf('國際') !== -1) return 'world';
+  if (cat.indexOf('政府') !== -1) return 'gov';
+  if (cat.indexOf('娛樂') !== -1) return 'ent';
+  if (cat.indexOf('體育') !== -1) return 'sports';
+  return 'news';
+}
+function openNewsModal(idx) {
+  var it = flatNewsItems[idx];
+  if (!it) return;
+  $('newsModalTitle').textContent = it.title || '新聞摘要';
+  $('newsModalMeta').textContent = (it.category || '新聞') + ' · 摘要預覽';
+  var sum = it.summary || '';
+  $('newsModalSummary').textContent = sum ? sum : '（此新聞沒有提供摘要，請點擊「開啟原文」閱讀全文）';
+  $('newsModalLink').href = it.link || '#';
+  $('newsModal').className = 'modal open';
+}
+function closeNewsModal() { $('newsModal').className = 'modal'; }
+function refreshNews() {
+  var btn = $('newsRefreshBtn');
+  if (btn.className.indexOf('loading') !== -1) return;
+  btn.className = 'mini-btn loading';
+  fetchNews();
+}
+
+/* ---------- Market News (Futunn) ---------- */
+var marketNewsDone = true;
+var MNEWS_CACHE_KEY = 'ipad_market_news_cache_v1';
+
+function loadMarketNewsCache() {
+  try { var s = localStorage.getItem(MNEWS_CACHE_KEY); return s ? JSON.parse(s) : null; }
+  catch (e) { return null; }
+}
+function saveMarketNewsCache(items, updatedAt) {
+  try { localStorage.setItem(MNEWS_CACHE_KEY, JSON.stringify({ ts: Date.now(), updatedAt: updatedAt || '', items: items })); } catch (e) {}
+}
+function fetchMarketNews() {
+  marketNewsDone = false;
+  var urls = ['./market-news.json', './docs/market-news.json'];
+  var idx = 0;
+  function finish() { $('mnewsRefreshBtn').className = 'mini-btn'; }
+  function tryNext() {
+    if (idx >= urls.length) {
+      $('marketNewsList').innerHTML = '<li><span style="color:#5c6878;font-size:0.9em;">未能獲取市場新聞 — 請確認 Actions 已生成 market-news.json</span></li>';
+      finish(); marketNewsDone = true; checkAllDone(); return;
+    }
+    var url = urls[idx] + '?t=' + Date.now();
+    idx++;
+    xhrGet(url, function(err, data) {
+      if (err || !data) { tryNext(); return; }
+      try {
+        var json = JSON.parse(data);
+        var items = json.items || [];
+        if (!items.length) { tryNext(); return; }
+        renderMarketNews(items);
+        saveMarketNewsCache(items, json.updatedAt);
+        $('mnewsCacheTag').className = 'meta-tag';
+        updateMnewsTimestamp(json.updatedAt);
+        finish(); marketNewsDone = true; checkAllDone();
+      } catch (e) { tryNext(); }
+    }, 8000);
+  }
+  tryNext();
+}
+function updateMnewsTimestamp(isoStr) {
+  if (!isoStr) { $('mnewsUpdatedTag').className = 'meta-tag info'; return; }
+  var d = new Date(isoStr);
+  if (isNaN(d.getTime())) { $('mnewsUpdatedTag').className = 'meta-tag info'; return; }
+  setAgeTag('mnewsUpdatedTag', d.getTime());
+}
+function renderMarketNews(items) {
+  if (!items || !items.length) {
+    $('marketNewsList').innerHTML = '<li><span style="color:#5c6878;font-size:0.9em;">暫無市場新聞</span></li>';
+    return;
+  }
+  var html = '';
+  var count = Math.min(items.length, 10);
+  for (var i = 0; i < count; i++) {
+    var it = items[i];
+    html += '<li>' +
+      '<span class="mnews-num">' + (i + 1) + '</span>' +
+      '<a href="' + esc(it.link) + '" target="_blank">' + esc(it.title) + '</a>' +
+      '</li>';
+  }
+  $('marketNewsList').innerHTML = html;
+}
+function refreshMarketNews() {
+  var btn = $('mnewsRefreshBtn');
+  if (btn.className.indexOf('loading') !== -1) return;
+  btn.className = 'mini-btn loading';
+  fetchMarketNews();
+}
+
+/* ---------- Currency Snapshot ---------- */
+var currencyDefs = [
+  { ticker: 'HKD=X',     label: 'USD/HKD (HKD=X)' },
+  { ticker: 'JPYHKD=X',  label: 'JPY/HKD' },
+  { ticker: 'CNYHKD=X',  label: 'CNY/HKD' },
+  { ticker: 'EURHKD=X',  label: 'EUR/HKD' }
+];
+var CURRENCY_CACHE_KEY = 'ipad_currency_cache_v2';
+var currencyData = {};
+
+function loadCurrencyCache() {
+  try {
+    var s = localStorage.getItem(CURRENCY_CACHE_KEY);
+    if (!s) return null;
+    var c = JSON.parse(s);
+    if (!c || !c.data) return null;
+    currencyData = c.data;
+    return c;
+  } catch (e) { return null; }
+}
+function saveCurrencyCache() {
+  try { localStorage.setItem(CURRENCY_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: currencyData })); } catch (e) {}
+}
+function fetchCurrencyRates() {
+  var pending = currencyDefs.length;
+  if (!pending) return;
+  for (var i = 0; i < currencyDefs.length; i++) {
+    (function(def) {
+      var url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(def.ticker) + '?interval=1d&range=1d';
+      fetchJsonViaWorker(url, function(err, json) {
+        if (!err && json && json.chart && json.chart.result && json.chart.result[0]) {
+          var meta = json.chart.result[0].meta;
+          var price = meta.regularMarketPrice;
+          var prev = meta.chartPreviousClose || meta.previousClose;
+          if (price !== undefined && prev !== undefined && prev !== 0) {
+            currencyData[def.ticker] = {
+              price: price,
+              pct: ((price - prev) / prev) * 100
+            };
+          }
+        }
+        pending--;
+        if (pending === 0) {
+          saveCurrencyCache();
+          renderCurrency();
+          setAgeTag('fxUpdatedTag', Date.now());
+        }
+      }, CONFIG.currencyTimeoutMs);
+    })(currencyDefs[i]);
+  }
+}
+function renderCurrency() {
+  var container = $('currencyList');
+  var html = '';
+  for (var i = 0; i < currencyDefs.length; i++) {
+    var def = currencyDefs[i];
+    var d = currencyData[def.ticker];
+    var priceStr = '--', changeStr = 'N/A', cls = 'currency-change na';
+    if (d && d.price !== undefined) {
+      priceStr = formatFx(d.price);
+      var pct = d.pct;
+      if (pct > 0) { cls = 'currency-change up'; changeStr = '↑' + Math.abs(pct).toFixed(2) + '%'; }
+      else if (pct < 0) { cls = 'currency-change down'; changeStr = '↓' + Math.abs(pct).toFixed(2) + '%'; }
+      else { cls = 'currency-change flat'; changeStr = '0.00%'; }
+    }
+    html += '<div class="currency-item">' +
+      '<span class="currency-name">' + esc(def.label) + '</span>' +
+      '<span class="currency-price">' + priceStr + '</span>' +
+      '<span class="' + cls + '">' + changeStr + '</span></div>';
+  }
+  container.innerHTML = html;
+}
+
+/* ---------- Stocks ---------- */
+var stockSections = [
+  { title: '主要指數', marketType: 'mix', items: [
+    { code: 'usNDX', name: '納指' }, { code: 'usDJI', name: '道指' },
+    { code: 'hf_N225', name: '日經', yahoo: '%5EN225' },
+    { code: 'hf_KS11', name: 'KOSPI', yahoo: '%5EKS11' },
+    { code: 'sh000001', name: '上證' }, { code: 'hkHSI', name: '恆指' }
+  ]},
+  { title: '商品、匯率與債息', marketType: 'mix', items: [
+    { code: 'hf_DX', name: 'USD Index', yahoo: 'DX-Y.NYB' },
+    { code: 'hf_US10Y', name: 'US10Y', yahoo: '%5ETNX', forceYahoo: true, suffix: '%' },
+    { code: 'hf_US30Y', name: 'US30Y', yahoo: '%5ETYX', forceYahoo: true, suffix: '%' },
+    { code: 'hf_CL', name: 'WTI', yahoo: 'CL=F', forceYahoo: true },
+    { code: 'hf_OIL', name: 'Crude Oil', yahoo: 'BZ=F', forceYahoo: true },
+    { code: 'hf_GC', name: 'Gold', yahoo: 'GC=F', forceYahoo: true },
+    { code: 'usVIX', name: 'VIX', yahoo: '%5EVIX', forceYahoo: true }
+  ]},
+  { title: '美股與加密', marketType: 'us', items: [
+    { code: 'usGOOG', name: 'Google' }, { code: 'usSPCX', name: 'SpaceX' },
+    { code: 'usMU', name: 'MU' }, { code: 'usTSM', name: 'TSM' },
+    { code: 'usMP', name: 'MP' }, { code: 'usMCD', name: 'MCD' },
+    { code: 'usPM', name: 'PM' }, { code: 'usINTC', name: 'INTC' },
+    { code: 'usIBB', name: 'IBB' }, { code: 'btcusd', name: 'Bitcoin', yahoo: 'BTC-USD' }
+  ]},
+  { title: '港股', marketType: 'hk', items: [
+    { code: 'hk00700', name: '騰訊 700' }, { code: 'hk00388', name: '港交所 388' },
+    { code: 'hk03750', name: '寧德 3750' }, { code: 'hk03690', name: '美團 3690' },
+    { code: 'hk00981', name: '中芯 981' }, { code: 'hk01548', name: '金斯瑞 1548' },
+    { code: 'hk03081', name: '價值黃金 3081' }
+  ]}
+];
+var STOCK_CACHE_KEY = 'ipad_stocks_cache_v3';
+var stocksDone = false;
+var yahooCache = {};
+
+function allStockCodes() {
+  var out = [];
+  for (var i = 0; i < stockSections.length; i++)
+    for (var j = 0; j < stockSections[i].items.length; j++) out.push(stockSections[i].items[j].code);
+  return out;
+}
+function loadStockCache() {
+  try {
+    var s = localStorage.getItem(STOCK_CACHE_KEY);
+    if (!s) return null;
+    var c = JSON.parse(s);
+    if (!c || !c.raw) return null;
+    for (var code in c.raw) if (c.raw.hasOwnProperty(code)) window['v_' + code] = c.raw[code];
+    if (c.yahoo) yahooCache = c.yahoo;
+    return c;
+  } catch (e) { return null; }
+}
+function saveStockCache() {
+  var raw = {}, codes = allStockCodes(), count = 0;
+  for (var i = 0; i < codes.length; i++) {
+    var k = 'v_' + codes[i];
+    if (window[k]) { raw[codes[i]] = window[k]; count++; }
+  }
+  if (!count) return;
+  try { localStorage.setItem(STOCK_CACHE_KEY, JSON.stringify({ ts: Date.now(), raw: raw, yahoo: yahooCache })); } catch (e) {}
+}
+function fetchStocks() {
+  stocksDone = false;
+  var codes = allStockCodes();
+  var loaded = false;
+  var s = document.createElement('script');
+  s.charset = 'gbk';
+  s.src = 'https://qt.gtimg.cn/q=' + codes.join(',');
+  s.onload = s.onerror = function() {
+    if (loaded) return; loaded = true;
+    saveStockCache(); renderStocks(); updateStockTimestamp(); fetchYahooFallback();
+  };
+  document.head.appendChild(s);
+  setTimeout(function() {
+    if (loaded) return; loaded = true;
+    renderStocks(); updateStockTimestamp(); fetchYahooFallback();
+  }, CONFIG.stockTimeoutMs);
+}
+function fetchYahooFallback() {
+  var pending = 0, targets = [];
+  for (var s = 0; s < stockSections.length; s++) {
+    var items = stockSections[s].items;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (!it.yahoo) continue;
+      if (it.forceYahoo) { targets.push(it); continue; }
+      var raw = window['v_' + it.code], hasGood = false;
+      if (raw && typeof raw === 'string') {
+        var parts = raw.split('~');
+        if (parts.length > 32 && !isNaN(parseFloat(parts[3]))) hasGood = true;
+      }
+      if (!hasGood) targets.push(it);
+    }
+  }
+  if (!targets.length) { stocksDone = true; checkAllDone(); return; }
+  pending = targets.length;
+  for (var t = 0; t < targets.length; t++) {
+    (function(item) {
+      var url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + item.yahoo + '?interval=1d&range=1d';
+      fetchJsonViaWorker(url, function(err, json) {
+        if (!err && json && json.chart && json.chart.result && json.chart.result[0]) {
+          var meta = json.chart.result[0].meta;
+          var price = meta.regularMarketPrice;
+          var prev = meta.chartPreviousClose || meta.previousClose;
+          if (price !== undefined && prev !== undefined && prev !== 0) {
+            yahooCache[item.code] = { price: price, pct: ((price - prev) / prev) * 100 };
+          }
+        }
+        pending--;
+        if (pending === 0) { saveStockCache(); renderStocks(); stocksDone = true; checkAllDone(); }
+      }, 8000);
+    })(targets[t]);
+  }
+}
+function updateStockTimestamp() {
+  setAgeTag('stockUpdatedTag', Date.now());
+}
+
+function formatCountdown(ms) {
+  if (ms < 0) ms = 0;
+  var totalSec = Math.floor(ms / 1000);
+  var h = Math.floor(totalSec / 3600);
+  var m = Math.floor((totalSec % 3600) / 60);
+  var s = totalSec % 60;
+  return (h > 0 ? h + ':' : '') + pad2(m) + ':' + pad2(s);
+}
+function computeMarketStatus(market) {
+  var now = new Date();
+  var utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+  if (market === 'hk') {
+    var hkMs = utcMs + 8 * 3600000;
+    var hk = new Date(hkMs);
+    var dow = hk.getUTCDay();
+    var hh = hk.getUTCHours(), mm = hk.getUTCMinutes(), ss = hk.getUTCSeconds();
+    var cur = hh * 3600 + mm * 60 + ss;
+    var open1 = 9 * 3600 + 30 * 60;
+    var close1 = 12 * 3600;
+    var open2 = 13 * 3600;
+    var close2 = 16 * 3600;
+    if (dow === 0 || dow === 6) {
+      var daysToMon = (dow === 0) ? 1 : 2;
+      var target = hkMs - cur * 1000 + daysToMon * 86400000 + open1 * 1000;
+      return { open: false, text: '休市 · 距開市 ' + formatCountdown(target - hkMs) };
+    }
+    if (cur < open1) return { open: false, text: '休市 · 距開市 ' + formatCountdown(open1 * 1000 - cur * 1000) };
+    if (cur >= open1 && cur < close1) return { open: true, text: '開市中 · 距午休 ' + formatCountdown(close1 * 1000 - cur * 1000) };
+    if (cur >= close1 && cur < open2) return { open: false, text: '午休 · 距開市 ' + formatCountdown(open2 * 1000 - cur * 1000) };
+    if (cur >= open2 && cur < close2) return { open: true, text: '開市中 · 距收市 ' + formatCountdown(close2 * 1000 - cur * 1000) };
+    var nextDays = (dow === 5) ? 3 : 1;
+    var nextOpen = hkMs - cur * 1000 + nextDays * 86400000 + open1 * 1000;
+    return { open: false, text: '休市 · 距開市 ' + formatCountdown(nextOpen - hkMs) };
+  }
+  if (market === 'us') {
+    var off = getUSOffsetHours(now);
+    var etMs = utcMs + off * 3600000;
+    var et = new Date(etMs);
+    var dowU = et.getUTCDay();
+    var hhU = et.getUTCHours(), mmU = et.getUTCMinutes(), ssU = et.getUTCSeconds();
+    var curU = hhU * 3600 + mmU * 60 + ssU;
+    var openU = 9 * 3600 + 30 * 60;
+    var closeU = 16 * 3600;
+    if (dowU === 0 || dowU === 6) {
+      var daysToMonU = (dowU === 0) ? 1 : 2;
+      var targetU = etMs - curU * 1000 + daysToMonU * 86400000 + openU * 1000;
+      return { open: false, text: '休市 · 距開市 ' + formatCountdown(targetU - etMs) };
+    }
+    if (curU < openU) return { open: false, text: '休市 · 距開市 ' + formatCountdown(openU * 1000 - curU * 1000) };
+    if (curU >= openU && curU < closeU) return { open: true, text: '開市中 · 距收市 ' + formatCountdown(closeU * 1000 - curU * 1000) };
+    var nextDaysU = (dowU === 5) ? 3 : 1;
+    var nextOpenU = etMs - curU * 1000 + nextDaysU * 86400000 + openU * 1000;
+    return { open: false, text: '休市 · 距開市 ' + formatCountdown(nextOpenU - etMs) };
+  }
+  return { open: false, text: '' };
+}
+function updateMarketCountdowns() {
+  var hkEl = $('mkStatusHk');
+  if (hkEl) {
+    var hk = computeMarketStatus('hk');
+    hkEl.textContent = hk.text;
+    hkEl.className = 'market-status ' + (hk.open ? 'open' : 'closed');
+  }
+  var usEl = $('mkStatusUs');
+  if (usEl) {
+    var us = computeMarketStatus('us');
+    usEl.textContent = us.text;
+    usEl.className = 'market-status ' + (us.open ? 'open' : 'closed');
+  }
+}
+
+function renderStocks() {
+  var container = $('stockList'), html = '';
+  for (var s = 0; s < stockSections.length; s++) {
+    var sec = stockSections[s];
+    html += '<div class="stock-section"><div class="stock-section-title">' + sec.title;
+    if (sec.marketType === 'hk') {
+      html += '<span class="market-status closed" id="mkStatusHk">計算中...</span>';
+    } else if (sec.marketType === 'us') {
+      html += '<span class="market-status closed" id="mkStatusUs">計算中...</span>';
+    }
+    html += '</div><div class="stock-grid">';
+    for (var i = 0; i < sec.items.length; i++) {
+      var item = sec.items[i];
+      var raw = window['v_' + item.code];
+      var priceStr = '--', display = 'N/A', cls = 'stock-change na';
+      if (!item.forceYahoo && raw && typeof raw === 'string') {
+        var parts = raw.split('~');
+        if (parts.length > 32) {
+          var pNum = parseFloat(parts[3]);
+          if (!isNaN(pNum)) priceStr = formatNum(pNum);
+          var pctNum = parseFloat(parts[32]);
+          if (!isNaN(pctNum)) {
+            if (pctNum > 0) { cls = 'stock-change up'; display = '↑' + Math.abs(pctNum).toFixed(2) + '%'; }
+            else if (pctNum < 0) { cls = 'stock-change down'; display = '↓' + Math.abs(pctNum).toFixed(2) + '%'; }
+            else { cls = 'stock-change flat'; display = '0.00%'; }
+          }
+        }
+      }
+      if (cls === 'stock-change na' && yahooCache[item.code]) {
+        var y = yahooCache[item.code];
+        priceStr = formatNum(y.price);
+        if (y.pct > 0) { cls = 'stock-change up'; display = '↑' + Math.abs(y.pct).toFixed(2) + '%'; }
+        else if (y.pct < 0) { cls = 'stock-change down'; display = '↓' + Math.abs(y.pct).toFixed(2) + '%'; }
+        else { cls = 'stock-change flat'; display = '0.00%'; }
+      }
+      if (item.suffix && priceStr !== '--') priceStr += item.suffix;
+      if (item.code === 'usSPCX' && cls === 'stock-change na') display = '未上市';
+      html += '<div class="stock-item">' +
+        '<span class="stock-name">' + item.name + '</span>' +
+        '<span class="stock-price">' + priceStr + '</span>' +
+        '<span class="' + cls + '">' + display + '</span></div>';
+    }
+    html += '</div></div>';
+  }
+  container.innerHTML = html;
+  updateMarketCountdowns();
+}
+
+/* ---------- Refresh Coordination ---------- */
+var nextRefreshAt = Date.now() + CONFIG.refreshMinutes * 60 * 1000;
+function checkAllDone() {
+  if (stocksDone && newsDone && marketNewsDone) {
+    $('refreshBtn').className = 'refresh-btn';
+    $('statusLeft').textContent = '上次更新 ' + nowTimeStr();
+  }
+}
+function updateCountdown() {
+  var rem = Math.max(0, nextRefreshAt - Date.now());
+  var min = Math.floor(rem / 60000);
+  var sec = Math.floor((rem % 60000) / 1000);
+  $('statusRight').textContent = '下次更新 ' + pad2(min) + ':' + pad2(sec);
+}
+function refreshAll() {
+  $('refreshBtn').className = 'refresh-btn loading';
+  $('statusLeft').textContent = '更新中...';
+  fetchNews();
+  fetchMarketNews();
+  fetchStocks();
+  fetchWeather();
+  fetchHkoWarning();
+  fetchCurrencyRates();
+  fetchGoogleCalendar();
+  renderCalendar();
+  nextRefreshAt = Date.now() + CONFIG.refreshMinutes * 60 * 1000;
+}
+
+/* ---------- Boot ---------- */
+setInterval(updateCountdown, 1000);
+setInterval(refreshAll, CONFIG.refreshMinutes * 60 * 1000);
+updateClock();
+loadReminders();
+renderStations();
+loadTrack(0);
+var musicOpen = false;
+try { musicOpen = (localStorage.getItem(MUSIC_OPEN_KEY) === '1'); } catch (e) {}
+setMusicOpen(musicOpen, false);
+syncMiniMusic();
+updateCountdown();
+renderCalendar();
+
+var hasCache = false;
+var nc = loadNewsCache();
+if (nc && nc.items && nc.items.length) {
+  renderNewsFromJson(nc.items);
+  updateNewsTimestamp(nc.updatedAt);
+  hasCache = true;
+}
+var mnc = loadMarketNewsCache();
+if (mnc && mnc.items && mnc.items.length) {
+  renderMarketNews(mnc.items);
+  updateMnewsTimestamp(mnc.updatedAt);
+  hasCache = true;
+}
+var sc = loadStockCache();
+if (sc) { renderStocks(); hasCache = true; }
+var wc = loadWeatherCache();
+if (wc) { applyWeatherData(wc); }
+var cc = loadCurrencyCache();
+if (cc) {
+  renderCurrency();
+  if (cc.ts) {
+    setAgeTag('fxUpdatedTag', cc.ts);
+  }
+}
+if (hasCache) {
+  $('newsCacheTag').className = 'meta-tag show';
+  $('mnewsCacheTag').className = 'meta-tag show';
+  $('stockCacheTag').className = 'meta-tag show';
+  $('statusLeft').textContent = '顯示快取 · 更新中...';
+}
+refreshAll();
+</script>
+<script>
+/* ============================================================
+   News / MarketNews refresh fix
+   - cache-busted fetch (?_=timestamp)
+   - path fallback (./docs/…  and  ./…)
+   - actually re-fetches on button click
+   - auto-refresh every 15 min + on tab focus
+   - cache-first paint from localStorage
+   ============================================================ */
 (function () {
   'use strict';
 
-  /* ---------- config ---------- */
-  const CFG = {
-    news:       { url: './docs/news.json',        fb: './news.json',        cache: 'ds.news'       },
-    marketNews: { url: './docs/market-news.json', fb: './market-news.json', cache: 'ds.marketNews' },
-    markets:    { url: './docs/markets.json',     fb: './markets.json',     cache: 'ds.markets'    },
-    fx:         { url: './docs/fx.json',          fb: './fx.json',          cache: 'ds.fx'         }
-  };
-  const REFRESH_MS = 60000; // poll every 60s
+  var NEWS_URL   = './docs/news.json',       NEWS_FB   = './news.json';
+  var MNEWS_URL  = './docs/market-news.json', MNEWS_FB = './market-news.json';
+  var NEWS_KEY   = 'ipad_news_cache';
+  var MNEWS_KEY  = 'ipad_mnews_cache';
+  var REFRESH_MS = 15 * 60 * 1000;      // matches CONFIG.refreshMinutes
 
-  const $  = (id) => document.getElementById(id);
-  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-    return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
-  });
-
-  function fmtTime(iso) {
-    if (!iso) return '';
-    const d = new Date(iso);
-    if (isNaN(d.getTime())) return '';
-    return d.toLocaleTimeString('zh-HK', {
-      hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Hong_Kong'
-    });
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function fmtNum(n) {
-    if (typeof n !== 'number' || !isFinite(n)) return '—';
-    const dec = Math.abs(n) < 10 ? 4 : 2;
-    return n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  /* ---- fetch JSON, bypass HTTP cache, try fallback path ---- */
+  function fetchFresh(urls, cb) {
+    var i = 0;
+    function next() {
+      if (i >= urls.length) return cb('all paths failed');
+      var u = urls[i++];
+      var bust = u + (u.indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now();
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', bust, true);
+      try { xhr.timeout = 8000; } catch (e) {}
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4) {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try { cb(null, JSON.parse(xhr.responseText)); }
+            catch (e) { next(); }
+          } else { next(); }
+        }
+      };
+      xhr.ontimeout = next;
+      xhr.onerror   = next;
+      try { xhr.send(); } catch (e) { next(); }
+    }
+    next();
   }
 
-  /* ---------- localStorage cache (instant paint) ---------- */
-  function readCache(key) {
-    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; }
-    catch (e) { return null; }
-  }
-  function writeCache(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  /* ---- renderers matching your existing CSS classes ---- */
+  function catClass(cat) {
+    if (!cat) return 'cat-news';
+    if (cat.indexOf('港') >= 0 || cat.indexOf('本地') >= 0) return 'cat-news';
+    if (cat.indexOf('財') >= 0 || cat.indexOf('金') >= 0) return 'cat-finance';
+    if (cat.indexOf('國') >= 0 || cat.indexOf('際') >= 0 || cat.indexOf('環') >= 0) return 'cat-world';
+    if (cat.indexOf('政') >= 0 || cat.indexOf('公') >= 0 || cat.indexOf('府') >= 0) return 'cat-gov';
+    return 'cat-news';
   }
 
-  /* ---------- network (cache-busting + path fallback) ---------- */
-  async function loadJson(url, fb) {
-    const cands = [url];
-    if (fb && fb !== url) cands.push(fb);
-    let lastErr;
-    for (let i = 0; i < cands.length; i++) {
-      const u = cands[i];
-      const bust = u + (u.indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now();
-      try {
-        const res = await fetch(bust, {
-          cache: 'no-store',
-          headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
-        });
-        if (!res.ok) throw new Error(res.status + ' ' + res.statusText);
-        return await res.json();
-      } catch (e) {
-        lastErr = e;
+  function renderNewsItems(items) {
+    var list = $('newsList');
+    if (!list) return;
+    if (!items || !items.length) {
+      list.innerHTML = '<div class="news-col"><div class="news-empty">暫無新聞</div></div>';
+      return;
+    }
+    var half = Math.ceil(items.length / 2);
+    var cols = [items.slice(0, half), items.slice(half)];
+    var html = '';
+    for (var c = 0; c < cols.length; c++) {
+      html += '<div class="news-col">';
+      var col = cols[c];
+      for (var i = 0; i < col.length; i++) {
+        var it = col[i];
+        html += '<div class="news-item">' +
+          '<span class="news-cat ' + catClass(it.category) + '">' + esc(it.category || '') + '</span>' +
+          '<a href="' + esc(it.link || '#') + '" target="_blank" rel="noopener">' +
+            esc(it.title || '') + '</a>' +
+        '</div>';
       }
+      html += '</div>';
     }
-    throw lastErr || new Error('load failed');
+    list.innerHTML = html;
   }
 
-  /* ---------- renderers ---------- */
-  function renderNews(data) {
-    const el  = $('newsList');
-    const tag = $('newsUpdatedTag');
-    const items = Array.isArray(data) ? data : (data && data.items) || [];
-    if (tag) tag.textContent = data && data.updatedAt ? '更新 ' + fmtTime(data.updatedAt) : '';
-    if (!items.length) { el.innerHTML = '<div class="empty">暫無新聞資料</div>'; return; }
-    el.innerHTML = items.map(function (it) {
-      const sum = it.summary ? '<div class="news-summary">' + esc(it.summary) + '</div>' : '';
-      return '<div class="news-item">' +
-               '<div class="news-head">' +
-                 '<span class="badge">' + esc(it.category || '新聞') + '</span>' +
-                 '<a class="news-title" href="' + esc(it.link) + '" target="_blank" rel="noopener">' +
-                   esc(it.title) + '</a>' +
-               '</div>' + sum +
-             '</div>';
-    }).join('');
-  }
-
-  function renderMarketNews(data) {
-    const el  = $('marketNewsList');
-    const tag = $('mnewsUpdatedTag');
-    const items = Array.isArray(data) ? data : (data && data.items) || [];
-    if (tag) tag.textContent = data && data.updatedAt ? '更新 ' + fmtTime(data.updatedAt) : '';
-    if (!items.length) { el.innerHTML = '<div class="empty">暫無市場新聞</div>'; return; }
-    el.innerHTML = items.map(function (it, i) {
-      return '<div class="mnews-item">' +
-               '<span class="mnews-idx">' + (i + 1) + '</span>' +
-               '<a class="mnews-title" href="' + esc(it.link) + '" target="_blank" rel="noopener">' +
-                 esc(it.title) + '</a>' +
-             '</div>';
-    }).join('');
-  }
-
-  function renderQuotes(listId, tagId, data) {
-    const el  = $(listId);
-    const tag = $(tagId);
-    const items = Array.isArray(data) ? data : (data && data.items) || [];
-    if (tag) tag.textContent = data && data.updatedAt ? '更新 ' + fmtTime(data.updatedAt) : '';
-    if (!items.length) { el.innerHTML = '<div class="empty">暫無報價</div>'; return; }
-    el.innerHTML = items.map(function (q) {
-      const pct = typeof q.changePct === 'number' ? q.changePct : 0;
-      const up  = pct >= 0;
-      const cls = up ? 'up' : 'down';
-      const sign = up ? '+' : '';
-      return '<div class="quote-row">' +
-               '<div class="quote-name">' + esc(q.name || q.symbol) +
-                 '<small>' + esc(q.symbol) + '</small></div>' +
-               '<div class="quote-price">' + fmtNum(q.price) + '</div>' +
-               '<div class="quote-chg ' + cls + '">' + sign + pct.toFixed(2) + '%</div>' +
-             '</div>';
-    }).join('');
-  }
-
-  const RENDER = {
-    news:       renderNews,
-    marketNews: renderMarketNews,
-    markets:    function (d) { renderQuotes('marketsList', 'marketsUpdatedTag', d); },
-    fx:         function (d) { renderQuotes('fxList',      'fxUpdatedTag',      d); }
-  };
-
-  const LIST_ID = {
-    news: 'newsList', marketNews: 'marketNewsList',
-    markets: 'marketsList', fx: 'fxList'
-  };
-
-  function renderError(key, msg) {
-    const el = $(LIST_ID[key]);
-    if (!el) return;
-    el.innerHTML = '<div class="empty error">⚠ 載入失敗：' + esc(msg) + '</div>';
-  }
-
-  /* ---------- refresh logic ---------- */
-  async function refreshSection(key) {
-    const cfg = CFG[key];
-    try {
-      const data = await loadJson(cfg.url, cfg.fb);
-      writeCache(cfg.cache, data);
-      RENDER[key](data);
-      return data;
-    } catch (e) {
-      console.error('[' + key + '] refresh failed:', e);
-      renderError(key, e.message || String(e));
-      return null;
+  function renderMarketNewsItems(items) {
+    var list = $('marketNewsList');
+    if (!list) return;
+    if (!items || !items.length) {
+      list.innerHTML = '<li><span style="color:#5c6878;font-size:0.9em;">暫無市場新聞</span></li>';
+      return;
     }
+    var html = '';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      html += '<li>' +
+        '<span class="mnews-num">' + (i + 1) + '</span>' +
+        '<a href="' + esc(it.link || '#') + '" target="_blank" rel="noopener">' +
+          esc(it.title || '') + '</a>' +
+      '</li>';
+    }
+    list.innerHTML = html;
   }
 
-  async function refreshAll() {
-    const keys = Object.keys(CFG);
-    const results = await Promise.all(keys.map(function (k) { return refreshSection(k); }));
-    const ok = results.some(Boolean);
-    const g = $('globalUpdatedTag');
-    if (g) g.textContent = ok
-      ? '已更新 ' + fmtTime(new Date().toISOString())
-      : '更新失敗';
-    return ok;
+  /* ---- tag helpers (use their setAgeTag if it exists, else fallback) ---- */
+  function markUpdated(tagId, ts) {
+    if (typeof window.setAgeTag === 'function') {
+      try { window.setAgeTag(tagId, ts); return; } catch (e) {}
+    }
+    var tag = $(tagId);
+    if (!tag) return;
+    tag.textContent = '更新於 剛剛';
+    tag.className = 'meta-tag info show';
   }
 
-  /* ---------- auto refresh ---------- */
-  let timer = null;
-  function startAuto() {
-    stopAuto();
-    timer = setInterval(function () {
-      if (document.visibilityState === 'visible') refreshAll();
-    }, REFRESH_MS);
-  }
-  function stopAuto() {
-    if (timer) { clearInterval(timer); timer = null; }
+  function hideCacheTag(tagId) {
+    var tag = $(tagId);
+    if (tag) tag.className = 'meta-tag';
   }
 
-  /* ---------- boot ---------- */
-  function boot() {
-    // 1) instant paint from localStorage
-    Object.keys(CFG).forEach(function (k) {
-      const cached = readCache(CFG[k].cache);
-      if (cached) RENDER[k](cached);
+  /* ---- override the two broken refresh functions ---- */
+  window.refreshNews = function () {
+    var btn = $('newsRefreshBtn');
+    if (btn) btn.className = 'mini-btn loading';
+    fetchFresh([NEWS_URL, NEWS_FB], function (err, json) {
+      if (btn) btn.className = 'mini-btn';
+      if (err) { console.warn('[news] ' + err); return; }
+      var items = Array.isArray(json) ? json : (json.items || []);
+      renderNewsItems(items);
+      var ts = json.updatedAt ? new Date(json.updatedAt).getTime() : Date.now();
+      markUpdated('newsUpdatedTag', ts);
+      hideCacheTag('newsCacheTag');
+      try { localStorage.setItem(NEWS_KEY, JSON.stringify(json)); } catch (e) {}
     });
-    // 2) fetch fresh data
-    refreshAll();
-    // 3) keep it fresh
-    startAuto();
-  }
+  };
+
+  window.refreshMarketNews = function () {
+    var btn = $('mnewsRefreshBtn');
+    if (btn) btn.className = 'mini-btn loading';
+    fetchFresh([MNEWS_URL, MNEWS_FB], function (err, json) {
+      if (btn) btn.className = 'mini-btn';
+      if (err) { console.warn('[mnews] ' + err); return; }
+      var items = Array.isArray(json) ? json : (json.items || []);
+      renderMarketNewsItems(items);
+      var ts = json.updatedAt ? new Date(json.updatedAt).getTime() : Date.now();
+      markUpdated('mnewsUpdatedTag', ts);
+      hideCacheTag('mnewsCacheTag');
+      try { localStorage.setItem(MNEWS_KEY, JSON.stringify(json)); } catch (e) {}
+    });
+  };
+
+  /* ---- auto refresh + visibility refetch ---- */
+  setInterval(function () {
+    if (document.visibilityState === 'visible') {
+      window.refreshNews();
+      window.refreshMarketNews();
+    }
+  }, REFRESH_MS);
 
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible') refreshAll();
+    if (document.visibilityState === 'visible') {
+      window.refreshNews();
+      window.refreshMarketNews();
+    }
   });
 
-  document.addEventListener('click', function (e) {
-    const btn = e.target.closest('[data-refresh]');
-    if (!btn) return;
-    const key = btn.getAttribute('data-refresh');
-    btn.classList.add('spinning');
-    btn.disabled = true;
-    const done = function () { btn.classList.remove('spinning'); btn.disabled = false; };
-    if (key === 'all') refreshAll().then(done, done);
-    else               refreshSection(key).then(done, done);
-  });
+  /* ---- cache-first paint on boot, then fresh fetch ---- */
+  function paintFromCache() {
+    try {
+      var n = localStorage.getItem(NEWS_KEY);
+      if (n) {
+        var nj = JSON.parse(n);
+        renderNewsItems(Array.isArray(nj) ? nj : (nj.items || []));
+        var nt = $('newsCacheTag');
+        if (nt) nt.className = 'meta-tag show';
+      }
+    } catch (e) {}
+    try {
+      var m = localStorage.getItem(MNEWS_KEY);
+      if (m) {
+        var mj = JSON.parse(m);
+        renderMarketNewsItems(Array.isArray(mj) ? mj : (mj.items || []));
+        var mt = $('mnewsCacheTag');
+        if (mt) mt.className = 'meta-tag show';
+      }
+    } catch (e) {}
+  }
+
+  function kickOff() {
+    paintFromCache();
+    setTimeout(function () {
+      window.refreshNews();
+      window.refreshMarketNews();
+    }, 200);
+  }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
+    document.addEventListener('DOMContentLoaded', kickOff);
   } else {
-    boot();
+    kickOff();
   }
 })();
 </script>
+  
 </body>
 </html>
