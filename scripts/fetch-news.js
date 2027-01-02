@@ -118,70 +118,74 @@ async function fetchRssNews() {
 }
 
 /* ---------------- futunn Market News ---------------- */
-
-function extractMarketNews(html) {
-  const items = [];
-  const seenTitles = new Set();
-  const seenLinks  = new Set();
-  const re = /<a[^>]+href="([^"]*\/(?:post|news|article)\/[^"]*)"[^>]*>([\s\S]*?)<\/a>/gi;
-  let m;
-
-  while ((m = re.exec(html)) !== null) {
-    let link  = m[1];
-    let title = m[2]
-      .replace(/<[^>]+>/g, '')
-      .replace(/\s+/g, ' ')
-      .trim();
-
-    if (!title || title.length < 6) continue;
-    if (seenTitles.has(title)) continue;
-
-    if (link.indexOf('http') !== 0) {
-      link = 'https://news.futunn.com' + (link.charAt(0) === '/' ? '' : '/') + link;
-    }
-    if (seenLinks.has(link)) continue;
-
-    seenTitles.add(title);
-    seenLinks.add(link);
-    items.push({ title: title, link: link });
-    if (items.length >= 10) break;
-  }
-  return items;
-}
-
+/**
+ * 富途要闻 — 直接调内部 JSON API，不再解析 CSR 的 HTML。
+ * 端点来自 RSSHub lib/routes/futunn/main.ts：
+ *   https://news.futunn.com/news-site-api/main/get-market-list?size=N
+ * 返回 data.list[]，每项含 title / url / source / timestamp / abstract
+ */
 async function fetchMarketNews() {
-  const urls = [
-    'https://news.futunn.com/hk/main',
-    'https://news.futunn.com/hk'
-  ];
+  const apiUrl = 'https://news.futunn.com/news-site-api/main/get-market-list?size=20';
 
-  for (const url of urls) {
-    try {
-      console.log('Fetching Market News: ' + url);
-      const resp = await fetch(url, {
-        headers: {
-          'User-Agent':      UA,
-          'Accept':          'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-          'Accept-Language': 'zh-HK,zh;q=0.9,en;q=0.8'
-        }
-      });
-      if (!resp.ok) {
-        console.error('  → HTTP ' + resp.status + ' for ' + url);
-        continue;
+  try {
+    console.log('Fetching Market News API: ' + apiUrl);
+
+    const resp = await fetch(apiUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ' +
+                      'AppleWebKit/537.36 (KHTML, like Gecko) ' +
+                      'Chrome/120.0.0.0 Safari/537.36',
+        'Accept': 'application/json, text/plain, */*',
+        'Accept-Language': 'zh-HK,zh;q=0.9',
+        'Referer': 'https://news.futunn.com/main'
       }
-      const html  = await resp.text();
-      const items = extractMarketNews(html);
-      if (items.length) {
-        console.log('  → kept ' + items.length + ' market news items');
-        return items;
-      }
-      console.warn('  → 0 items parsed from ' + url);
-    } catch (e) {
-      console.error('  → Market News failed for ' + url + ': ' + e.message);
+    });
+
+    if (!resp.ok) {
+      console.error('  → API HTTP ' + resp.status);
+      return [];
     }
+
+    const json = await resp.json();
+
+    // 富途的响应外层是 { code, data: { list: [...] } }
+    const list = json && json.data && json.data.list;
+    if (!Array.isArray(list) || !list.length) {
+      console.warn('  → API returned no items');
+      return [];
+    }
+
+    const items = [];
+    const seen  = new Set();
+
+    for (const it of list) {
+      const title = (it.title || '').trim();
+      if (!title || title.length < 4) continue;
+      if (seen.has(title)) continue;
+
+      // url 可能是相对路径，补全为绝对地址
+      let link = (it.url || '').trim();
+      if (link && link.indexOf('http') !== 0) {
+        link = 'https://news.futunn.com' +
+               (link.charAt(0) === '/' ? '' : '/') + link;
+      }
+      if (!link) continue;
+
+      seen.add(title);
+      items.push({ title: title, link: link });
+
+      if (items.length >= 10) break;
+    }
+
+    console.log('  → kept ' + items.length + ' market news items');
+    return items;
+
+  } catch (e) {
+    console.error('  → Market News failed: ' + e.message);
+    return [];
   }
-  return [];
 }
+
 
 /* ---------------- Yahoo Finance quotes ---------------- */
 
