@@ -1,37 +1,42 @@
-name: Fetch News
+name: Fetch news
 
 on:
   schedule:
-    - cron: '0 */2 * * *'
-  workflow_dispatch:
+    - cron: '*/15 * * * *'   # every 15 min (UTC). GitHub may delay a few min.
+  workflow_dispatch:          # manual "Run workflow" button
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/fetch-news.js'
+      - '.github/workflows/fetch-news.yml'
 
 permissions:
   contents: write
 
+concurrency:
+  group: fetch-news
+  cancel-in-progress: false
+
 jobs:
-  fetch-news:
+  fetch:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
 
-      - name: Setup Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Install rss-parser
-        run: npm install rss-parser
+      - name: Install dependencies
+        run: npm install --no-save rss-parser
 
-      - name: Fetch RSS feeds
+      - name: Fetch news
         run: node scripts/fetch-news.js
 
       - name: Commit and push
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: "Update news.json + market-news.json"
-          file_pattern: "docs/news.json docs/market-news.json"
-          branch: main
+          commit_message: 'chore: update news data [skip ci]'
+          file_pattern: 'docs/*.json'
