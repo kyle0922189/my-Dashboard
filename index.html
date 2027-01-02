@@ -234,6 +234,16 @@ a { color: inherit; text-decoration: none; }
 .today-dot.hol { background: #ff5c5c; }
 .today-dot.gcal { background: #06b6d4; }
 .today-empty { color: #5c6878; font-size: 0.9em; text-align: center; padding: 3px 0; }
+.today-item.due { color: #ffc15e; font-weight: 600; }
+.today-item.due .today-dot.rem { box-shadow: 0 0 0 3px rgba(255,179,71,0.14); }
+.today-day-header.compact {
+  color: #5c6878; font-weight: 500; font-size: 0.78em;
+  margin-top: 3px; margin-bottom: 1px; padding-top: 3px;
+  border-top: 1px solid #1a2130;
+}
+.reminder-list li.due { background: rgba(255,179,71,0.07); border-left: 2px solid #ffb347; padding-left: 5px; }
+.reminder-list li.due .reminder-text { color: #ffc15e; font-weight: 600; }
+.build-version { color: #5c6878; font-size: 0.92em; margin-right: 10px; white-space: nowrap; }
 .cal-nav { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: space-between; justify-content: space-between; margin-bottom: 6px; }
 .cal-nav-title { font-size: 0.98em; color: #e6edf3; font-weight: 600; }
 .cal-nav-btn {
@@ -765,6 +775,7 @@ a { color: inherit; text-decoration: none; }
 <footer class="status">
   <span id="statusLeft">準備中...</span>
   <span class="status-right">
+    <span class="build-version" id="buildVersion">v2027.01.02</span>
     <span class="status-btn" id="nightToggleBtn" onclick="toggleNightManual()">🌙 夜間</span>
     <span id="statusRight">下次更新 --:--</span>
   </span>
@@ -896,6 +907,32 @@ function formatFx(n) {
 function dateKey(y, m, d) { return y + '-' + pad2(m + 1) + '-' + pad2(d); }
 function todayKey() { var n = new Date(); return dateKey(n.getFullYear(), n.getMonth(), n.getDate()); }
 function nowTimeStr() { var d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()); }
+var TAG_TIMES = {};
+function relativeAge(ts) {
+  var diff = Date.now() - ts;
+  if (diff < 0) diff = 0;
+  var mins = Math.floor(diff / 60000);
+  if (mins < 1) return '剛剛';
+  if (mins < 60) return mins + ' 分鐘前';
+  var hrs = Math.floor(mins / 60);
+  if (hrs < 24) return hrs + ' 小時前';
+  return Math.floor(hrs / 24) + ' 天前';
+}
+function setAgeTag(id, ts) {
+  var tag = $(id);
+  if (!tag || !ts) return;
+  TAG_TIMES[id] = ts;
+  tag.textContent = '更新於 ' + relativeAge(ts);
+  tag.className = 'meta-tag info show';
+}
+function refreshAgeTags() {
+  for (var id in TAG_TIMES) {
+    if (!TAG_TIMES.hasOwnProperty(id)) continue;
+    var tag = $(id);
+    if (tag) tag.textContent = '更新於 ' + relativeAge(TAG_TIMES[id]);
+  }
+}
+setInterval(refreshAgeTags, 30000);
 
 function xhrGet(url, cb, timeoutMs) {
   var xhr = new XMLHttpRequest();
@@ -1252,6 +1289,13 @@ function renderTodayPanel() {
   }
   var html = '';
   var hasAny = false;
+  var emptyStart = null, emptyEnd = null;
+  function flushEmptyRun() {
+    if (emptyStart === null) return;
+    var range = (emptyStart === emptyEnd) ? emptyStart : emptyStart + '–' + emptyEnd;
+    html += '<div class="today-day-header compact">' + range + ' · 暫無事件</div>';
+    emptyStart = null; emptyEnd = null;
+  }
   for (var offset = 0; offset <= 6; offset++) {
     var dt = new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset);
     var dk = dateKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
@@ -1261,13 +1305,18 @@ function renderTodayPanel() {
     var dueRecur = getDueRecurringRemindersFor(dt);
     var showOneOff = (offset === 0 && pendingOneOff.length > 0);
     var dayHas = (dayEvents.length || dayGcal.length || dueRecur.length || showOneOff || hol);
-    if (offset > 0 && !dayHas) continue;
+    var dateStr = (dt.getMonth() + 1) + '/' + dt.getDate();
+    if (offset > 0 && !dayHas) {
+      if (emptyStart === null) emptyStart = dateStr;
+      emptyEnd = dateStr;
+      continue;
+    }
+    flushEmptyRun();
     var label = '';
     if (offset === 0) label = '今日';
     else if (offset === 1) label = '明日';
     else if (offset === 2) label = '後日';
     else label = '星期' + days[dt.getDay()];
-    var dateStr = (dt.getMonth() + 1) + '/' + dt.getDate();
     if (dayHas) hasAny = true;
     html += '<div class="today-day-header">' + label + ' · ' + dateStr + (hol ? ' · ' + esc(hol) : '') + '</div>';
     for (var j = 0; j < dayEvents.length; j++) {
@@ -1277,24 +1326,88 @@ function renderTodayPanel() {
       html += '<div class="today-item"><span class="today-dot gcal"></span>' + esc(dayGcal[g].text) + '</div>';
     }
     for (var k = 0; k < dueRecur.length; k++) {
-      html += '<div class="today-item"><span class="today-dot rem"></span>' + esc(dueRecur[k].text) + '</div>';
+      html += '<div class="today-item due"><span class="today-dot rem"></span>' + esc(dueRecur[k].text) + '</div>';
     }
     if (showOneOff) {
       for (var q = 0; q < pendingOneOff.length; q++) {
-        html += '<div class="today-item"><span class="today-dot rem"></span>' + esc(pendingOneOff[q].text) + '</div>';
+        html += '<div class="today-item due"><span class="today-dot rem"></span>' + esc(pendingOneOff[q].text) + '</div>';
       }
     }
     if (!dayEvents.length && !dayGcal.length && !dueRecur.length && !showOneOff && hol) {
       html += '<div class="today-item"><span class="today-dot hol"></span>公眾假期</div>';
     }
+    if (offset === 0 && !dayHas) {
+      html += '<div class="today-item" style="color:#5c6878;">今日暫無事件或提醒</div>';
+    }
   }
-  if (!hasAny) html = '<div class="today-empty">未來 7 天暫無事件或提醒</div>';
+  flushEmptyRun();
   var nextHol = findNextHoliday();
   if (nextHol) {
     html += '<div class="today-item" style="color:#ff9b9b;margin-top:3px;"><span class="today-dot hol"></span>下個假期：' + esc(nextHol.name) + '（' + nextHol.days + ' 日後）</div>';
   }
   panel.innerHTML = html;
 }
+
+/* ---------- Due reminder chime ---------- */
+var chimeCtx = null;
+function initChime() {
+  if (chimeCtx) return;
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) chimeCtx = new AC();
+  } catch (e) {}
+  setTimeout(checkDueChime, 400);
+}
+document.addEventListener('touchstart', initChime, true);
+document.addEventListener('click', initChime, true);
+function playDueChime() {
+  if (!chimeCtx) return;
+  try {
+    if (chimeCtx.state === 'suspended' && chimeCtx.resume) chimeCtx.resume();
+    var notes = [880, 1174.66];
+    var t = chimeCtx.currentTime;
+    for (var i = 0; i < notes.length; i++) {
+      var o = chimeCtx.createOscillator();
+      var g = chimeCtx.createGain();
+      o.type = 'sine';
+      o.frequency.value = notes[i];
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.12, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+      o.connect(g);
+      g.connect(chimeCtx.destination);
+      o.start(t);
+      o.stop(t + 0.4);
+      t += 0.18;
+    }
+  } catch (e) {}
+}
+function checkDueChime() {
+  var now = new Date();
+  var h = now.getHours();
+  if (h >= 22 || h < 7) return;
+  var items = getReminders();
+  var today = todayKey();
+  var dow = now.getDay(), dom = now.getDate();
+  var due = 0;
+  for (var i = 0; i < items.length; i++) {
+    var r = items[i];
+    if (!r.recur) { if (!r.done) due++; }
+    else if (r.lastDone !== today) {
+      if (r.recur === 'daily') due++;
+      else if (r.recur === 'weekly' && r.createdDow === dow) due++;
+      else if (r.recur === 'monthly' && r.createdDom === dom) due++;
+    }
+  }
+  if (!due) return;
+  var last = 0;
+  try { last = parseInt(localStorage.getItem('ipad_last_due_chime') || '0', 10); } catch (e) {}
+  if (Date.now() - last < 3600000) return;
+  if (!chimeCtx) return;
+  playDueChime();
+  try { localStorage.setItem('ipad_last_due_chime', String(Date.now())); } catch (e) {}
+}
+setInterval(checkDueChime, 60000);
 
 function renderCalendar() {
   var now = new Date();
@@ -1412,11 +1525,19 @@ function loadReminders() {
   for (var i = 0; i < items.length; i++) {
     var r = items[i];
     var isDoneToday = r.recur ? (r.lastDone === today) : !!r.done;
+    var isDueNow = false;
+    if (!r.recur && !r.done) isDueNow = true;
+    if (r.recur && !isDoneToday) {
+      var nowDow = new Date().getDay(), nowDom = new Date().getDate();
+      if (r.recur === 'daily') isDueNow = true;
+      else if (r.recur === 'weekly') isDueNow = (r.createdDow === nowDow);
+      else if (r.recur === 'monthly') isDueNow = (r.createdDom === nowDom);
+    }
     var recurLabel = '';
     if (r.recur === 'daily') recurLabel = '每天';
     else if (r.recur === 'weekly') recurLabel = '每週';
     else if (r.recur === 'monthly') recurLabel = '每月';
-    html += '<li data-i="' + i + '"' + (isDoneToday ? ' class="done"' : '') + '>' +
+    html += '<li data-i="' + i + '"' + (isDoneToday ? ' class="done"' : (isDueNow ? ' class="due"' : '')) + '>' +
       '<span class="reminder-check">✓</span>' +
       '<span class="reminder-text">' + esc(r.text) + '</span>' +
       (recurLabel ? '<span class="reminder-recur-tag">' + recurLabel + '</span>' : '') +
@@ -1854,12 +1975,10 @@ function fetchNews() {
   tryNext();
 }
 function updateNewsTimestamp(isoStr) {
-  var tag = $('newsUpdatedTag');
-  if (!isoStr) { tag.className = 'meta-tag info'; return; }
+  if (!isoStr) { $('newsUpdatedTag').className = 'meta-tag info'; return; }
   var d = new Date(isoStr);
-  if (isNaN(d.getTime())) { tag.className = 'meta-tag info'; return; }
-  tag.textContent = '更新於 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-  tag.className = 'meta-tag info show';
+  if (isNaN(d.getTime())) { $('newsUpdatedTag').className = 'meta-tag info'; return; }
+  setAgeTag('newsUpdatedTag', d.getTime());
 }
 function renderNewsFromJson(items) {
   if (!items || !items.length) {
@@ -1956,12 +2075,10 @@ function fetchMarketNews() {
   tryNext();
 }
 function updateMnewsTimestamp(isoStr) {
-  var tag = $('mnewsUpdatedTag');
-  if (!isoStr) { tag.className = 'meta-tag info'; return; }
+  if (!isoStr) { $('mnewsUpdatedTag').className = 'meta-tag info'; return; }
   var d = new Date(isoStr);
-  if (isNaN(d.getTime())) { tag.className = 'meta-tag info'; return; }
-  tag.textContent = '更新於 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-  tag.className = 'meta-tag info show';
+  if (isNaN(d.getTime())) { $('mnewsUpdatedTag').className = 'meta-tag info'; return; }
+  setAgeTag('mnewsUpdatedTag', d.getTime());
 }
 function renderMarketNews(items) {
   if (!items || !items.length) {
@@ -2031,9 +2148,7 @@ function fetchCurrencyRates() {
         if (pending === 0) {
           saveCurrencyCache();
           renderCurrency();
-          var tag = $('fxUpdatedTag');
-          tag.textContent = '更新於 ' + nowTimeStr();
-          tag.className = 'meta-tag info show';
+          setAgeTag('fxUpdatedTag', Date.now());
         }
       }, CONFIG.currencyTimeoutMs);
     })(currencyDefs[i]);
@@ -2171,9 +2286,7 @@ function fetchYahooFallback() {
   }
 }
 function updateStockTimestamp() {
-  var tag = $('stockUpdatedTag');
-  tag.textContent = '更新於 ' + nowTimeStr();
-  tag.className = 'meta-tag info show';
+  setAgeTag('stockUpdatedTag', Date.now());
 }
 
 function formatCountdown(ms) {
@@ -2353,10 +2466,7 @@ var cc = loadCurrencyCache();
 if (cc) {
   renderCurrency();
   if (cc.ts) {
-    var fxTag = $('fxUpdatedTag');
-    var dcc = new Date(cc.ts);
-    fxTag.textContent = '更新於 ' + pad2(dcc.getHours()) + ':' + pad2(dcc.getMinutes());
-    fxTag.className = 'meta-tag info show';
+    setAgeTag('fxUpdatedTag', cc.ts);
   }
 }
 if (hasCache) {
