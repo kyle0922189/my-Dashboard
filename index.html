@@ -333,7 +333,7 @@ a { color: inherit; text-decoration: none; }
 .reminder-empty { color: #5c6878; font-size: 0.88em; text-align: center; padding: 16px 0; }
 
 /* Music */
-.card-music { -webkit-flex: 1 1 280px; flex: 1 1 280px; }
+.card-music { -webkit-flex: 1 1 100%; flex: 1 1 100%; }
 .music-now { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-bottom: 8px; }
 .music-art {
   width: 46px; height: 46px;
@@ -406,6 +406,47 @@ a { color: inherit; text-decoration: none; }
 }
 .music-link:active { background: #2a3446; color: #fff; }
 .music-help { font-size: 0.75em; color: #647084; margin-top: 4px; line-height: 1.35; }
+.card-music.collapsed { padding: 8px 12px; min-height: 0; }
+.music-collapsed { display: none; -webkit-align-items: center; align-items: center; width: 100%; }
+.card-music.collapsed .music-collapsed { display: -webkit-flex; display: flex; }
+.card-music.collapsed .music-full { display: none; }
+.card-music.expanded .music-full { display: block; }
+.music-collapsed .music-art { width: 38px; height: 38px; font-size: 1.2em; margin-right: 10px; }
+.music-collapsed .music-info { cursor: pointer; }
+.music-collapsed .music-title { font-size: 0.9em; }
+.music-collapsed .music-sub { font-size: 0.76em; }
+.music-mini-controls { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-left: auto; margin-right: 8px; }
+.mini-music-btn {
+  background: #1c2331; border: 1px solid #303a4d; color: #c9d1d9;
+  width: 32px; height: 32px; border-radius: 50%; font-size: 0.9em; cursor: pointer;
+  margin-left: 6px; display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: center; justify-content: center;
+  -webkit-appearance: none; line-height: 1; font-family: inherit; padding: 0;
+}
+.mini-music-btn:active { background: #2a3446; }
+.mini-music-btn.primary { background: #1f6feb; border-color: #1f6feb; color: #fff; width: 36px; height: 36px; }
+.mini-music-btn .icon-play { display: inline; }
+.mini-music-btn .icon-pause { display: none; }
+.mini-music-btn.playing .icon-play { display: none; }
+.mini-music-btn.playing .icon-pause { display: inline; }
+.music-expand-btn {
+  background: transparent; border: none; color: #8b98ab; font-size: 1.35em;
+  cursor: pointer; padding: 0 4px; -webkit-appearance: none; font-family: inherit;
+  line-height: 1;
+}
+.music-expand-btn:active { color: #fff; }
+.music-full-head {
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: space-between; justify-content: space-between; margin-bottom: 8px;
+}
+.music-full-head .card-title { margin-bottom: 0; }
+.collapse-music-btn {
+  background: #1c2331; border: 1px solid #303a4d; color: #9aa7b8;
+  padding: 5px 10px; border-radius: 6px; font-size: 0.78em; cursor: pointer;
+  -webkit-appearance: none; font-family: inherit; -webkit-flex-shrink: 0; flex-shrink: 0;
+}
+.collapse-music-btn:active { background: #2a3446; color: #fff; }
 
 /* Currency */
 .card-currency { -webkit-flex: 1 1 100%; flex: 1 1 100%; min-height: 76px; }
@@ -735,45 +776,6 @@ a { color: inherit; text-decoration: none; }
     <ul class="reminder-list" id="reminderList"></ul>
   </div>
 
-  <!-- Music -->
-  <div class="card card-music">
-    <div class="card-title"><span class="icon">🎵</span>Music</div>
-    <div class="music-now">
-      <div class="music-art">♪</div>
-      <div class="music-info">
-        <div class="music-title" id="musicTitle">未播放</div>
-        <div class="music-sub" id="musicSub">點擊電台開始</div>
-      </div>
-    </div>
-    <div class="music-controls">
-      <button class="music-btn" onclick="musicPrev()">⏮</button>
-      <button class="music-btn primary" id="playBtn" onclick="musicToggle()">
-        <span class="icon-play">▶</span><span class="icon-pause">⏸</span>
-      </button>
-      <button class="music-btn" onclick="musicNext()">⏭</button>
-    </div>
-    <div class="music-stations" id="musicStations"></div>
-    <div class="music-extra">
-      <label>🔊</label>
-      <input type="range" class="vol-slider" id="volSlider" min="0" max="1" step="0.05" value="1" onchange="setVolume(this.value)">
-      <label>⏱</label>
-      <select class="sleep-select" id="sleepSelect" onchange="setSleepTimer(this.value)">
-        <option value="0">不定時</option>
-        <option value="30">30 分</option>
-        <option value="60">60 分</option>
-        <option value="90">90 分</option>
-      </select>
-    </div>
-    <audio id="audioPlayer" preload="none"></audio>
-    <div class="music-links">
-      <a class="music-link" href="https://www.881903.com/live/903" target="_blank">903 商台 ↗</a>
-      <a class="music-link" href="https://hksmedia.com/zh-Hant/audio" target="_blank">HKS Media ↗</a>
-      <a class="music-link" href="https://open.spotify.com" target="_blank">Spotify ↗</a>
-      <a class="music-link" href="https://music.youtube.com" target="_blank">YouTube Music ↗</a>
-    </div>
-    <div class="music-help" id="musicHelp">SomaFM / RTHK 可直接播放；903 / HKS Media / Spotify / YouTube Music 需另開。</div>
-  </div>
-
   <!-- Currency Snapshot -->
   <div class="card card-currency">
     <div class="card-title">
@@ -810,12 +812,71 @@ a { color: inherit; text-decoration: none; }
     <div id="stockList"><div style="color:#5c6878;font-size:0.9em;padding:8px">載入中...</div></div>
   </div>
 
+  <!-- Music (collapsible, bottom) -->
+  <div class="card card-music collapsed" id="musicCard">
+    <div class="music-collapsed">
+      <div class="music-art" onclick="expandMusic()">♪</div>
+      <div class="music-info" onclick="expandMusic()">
+        <div class="music-title" id="miniMusicTitle">未播放</div>
+        <div class="music-sub" id="miniMusicSub">點擊展開 Music</div>
+      </div>
+      <div class="music-mini-controls">
+        <button class="mini-music-btn" onclick="musicPrev()" title="上一首">⏮</button>
+        <button class="mini-music-btn primary" id="miniPlayBtn" onclick="musicToggle()" title="播放/暫停">
+          <span class="icon-play">▶</span><span class="icon-pause">⏸</span>
+        </button>
+        <button class="mini-music-btn" onclick="musicNext()" title="下一首">⏭</button>
+      </div>
+      <button class="music-expand-btn" onclick="expandMusic()" title="展開 Music">⌃</button>
+    </div>
+    <div class="music-full">
+      <div class="music-full-head">
+        <div class="card-title"><span class="icon">🎵</span>Music</div>
+        <button class="collapse-music-btn" onclick="collapseMusic()">⌄ 收起</button>
+      </div>
+      <div class="music-now">
+        <div class="music-art">♪</div>
+        <div class="music-info">
+          <div class="music-title" id="musicTitle">未播放</div>
+          <div class="music-sub" id="musicSub">點擊電台開始</div>
+        </div>
+      </div>
+      <div class="music-controls">
+        <button class="music-btn" onclick="musicPrev()">⏮</button>
+        <button class="music-btn primary" id="playBtn" onclick="musicToggle()">
+          <span class="icon-play">▶</span><span class="icon-pause">⏸</span>
+        </button>
+        <button class="music-btn" onclick="musicNext()">⏭</button>
+      </div>
+      <div class="music-stations" id="musicStations"></div>
+      <div class="music-extra">
+        <label>🔊</label>
+        <input type="range" class="vol-slider" id="volSlider" min="0" max="1" step="0.05" value="1" onchange="setVolume(this.value)">
+        <label>⏱</label>
+        <select class="sleep-select" id="sleepSelect" onchange="setSleepTimer(this.value)">
+          <option value="0">不定時</option>
+          <option value="30">30 分</option>
+          <option value="60">60 分</option>
+          <option value="90">90 分</option>
+        </select>
+      </div>
+      <audio id="audioPlayer" preload="none"></audio>
+      <div class="music-links">
+        <a class="music-link" href="https://www.881903.com/live/903" target="_blank">903 商台 ↗</a>
+        <a class="music-link" href="https://hksmedia.com/zh-Hant/audio" target="_blank">HKS Media ↗</a>
+        <a class="music-link" href="https://open.spotify.com" target="_blank">Spotify ↗</a>
+        <a class="music-link" href="https://music.youtube.com" target="_blank">YouTube Music ↗</a>
+      </div>
+      <div class="music-help" id="musicHelp">SomaFM / RTHK 可直接播放；903 / HKS Media / Spotify / YouTube Music 需另開。</div>
+    </div>
+  </div>
+
 </main>
 
 <footer class="status">
   <span id="statusLeft">準備中...</span>
   <span class="status-right">
-    <span class="build-version" id="buildVersion">v2027.01.02b</span>
+    <span class="build-version" id="buildVersion">v2027.01.02c</span>
     <span class="status-btn" id="nightToggleBtn" onclick="toggleNightManual()">🌙 夜間</span>
     <span id="statusRight">下次更新 --:--</span>
   </span>
@@ -1736,6 +1797,26 @@ function importICS() {
   closeBackupModal();
 }
 
+/* ---------- Music collapse ---------- */
+var MUSIC_OPEN_KEY = 'ipad_music_open';
+function setMusicOpen(open, persist) {
+  var card = $('musicCard');
+  if (!card) return;
+  card.className = 'card card-music ' + (open ? 'expanded' : 'collapsed');
+  if (persist) {
+    try { localStorage.setItem(MUSIC_OPEN_KEY, open ? '1' : '0'); } catch (e) {}
+  }
+}
+function expandMusic() { setMusicOpen(true, true); }
+function collapseMusic() { setMusicOpen(false, true); }
+function syncMiniMusic() {
+  var t = $('musicTitle'), s = $('musicSub');
+  var mt = $('miniMusicTitle'), ms = $('miniMusicSub');
+  if (t && mt) mt.textContent = t.textContent;
+  if (s && ms) ms.textContent = s.textContent;
+}
+setInterval(syncMiniMusic, 1000);
+
 /* ---------- Music ---------- */
 var playlist = [
   { id: 'groovesalad', title: 'Groove Salad',  artist: 'SomaFM Chill',   src: 'http://ice1.somafm.com/groovesalad-128-mp3', type: 'somafm' },
@@ -1814,6 +1895,7 @@ function fetchNowPlaying(track) {
 }
 audio.onplay = function() {
   $('playBtn').className = 'music-btn primary playing';
+  $('miniPlayBtn').className = 'mini-music-btn primary playing';
   $('musicSub').textContent = playlist[currentTrack].artist + ' · 播放中';
   clearInterval(nowPlayingTimer);
   if (playlist[currentTrack].type === 'somafm') {
@@ -1823,6 +1905,7 @@ audio.onplay = function() {
 };
 audio.onpause = function() {
   $('playBtn').className = 'music-btn primary';
+  $('miniPlayBtn').className = 'mini-music-btn primary';
   $('musicSub').textContent = playlist[currentTrack].artist + ' · 已暫停';
   clearInterval(nowPlayingTimer); nowPlayingTimer = null;
 };
@@ -2482,6 +2565,10 @@ updateClock();
 loadReminders();
 renderStations();
 loadTrack(0);
+var musicOpen = false;
+try { musicOpen = (localStorage.getItem(MUSIC_OPEN_KEY) === '1'); } catch (e) {}
+setMusicOpen(musicOpen, false);
+syncMiniMusic();
 updateCountdown();
 renderCalendar();
 
