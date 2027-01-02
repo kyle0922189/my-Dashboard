@@ -27,11 +27,19 @@ a { color: inherit; text-decoration: none; }
 .header-inner {
   display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
   -webkit-justify-content: space-between; justify-content: space-between; padding: 10px 18px;
+  -webkit-flex-wrap: nowrap; flex-wrap: nowrap; gap: 10px;
 }
-.header-left { display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline; overflow: hidden; }
+.header-left {
+  display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline;
+  overflow: hidden; min-width: 0;
+  -webkit-flex: 0 1 auto; flex: 0 1 auto;
+}
 .clock { font-size: 2.5em; font-weight: 200; letter-spacing: 1px; color: #fff; line-height: 1; font-variant-numeric: tabular-nums; }
 .date { margin-left: 12px; font-size: 0.95em; color: #9aa7b8; line-height: 1.3; white-space: nowrap; }
-.header-right { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-flex-shrink: 0; flex-shrink: 0; }
+.header-right {
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  -webkit-flex-shrink: 0; flex-shrink: 0; margin-left: auto;
+}
 .hko-badge {
   display: none; align-items: center; padding: 4px 10px; border-radius: 6px;
   font-size: 0.85em; font-weight: 700; margin-right: 12px;
@@ -598,6 +606,38 @@ a { color: inherit; text-decoration: none; }
   .world-bar { font-size: 0.74em; padding: 4px 12px; }
   .world-item { margin-right: 14px; }
 }
+
+@media (max-width: 600px) {
+  .header-inner {
+    -webkit-flex-wrap: wrap; flex-wrap: wrap;
+    padding: 8px 12px; gap: 4px;
+  }
+  .header-left {
+    -webkit-flex: 1 1 100%; flex: 1 1 100%;
+    -webkit-justify-content: space-between; justify-content: space-between;
+    min-width: 0;
+  }
+  .clock { font-size: 1.85em; letter-spacing: 0.5px; }
+  .date {
+    font-size: 0.78em; margin-left: 6px; white-space: normal;
+    text-align: right; line-height: 1.2;
+  }
+  .header-right {
+    -webkit-flex: 1 1 100%; flex: 1 1 100%;
+    -webkit-flex-wrap: wrap; flex-wrap: wrap;
+    -webkit-justify-content: flex-end; justify-content: flex-end;
+    margin-left: 0;
+  }
+  .hko-badge {
+    -webkit-flex: 1 1 100%; flex: 1 1 100%;
+    -webkit-justify-content: center; justify-content: center;
+    margin: 0 0 4px 0; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .weather-mini { margin-right: 8px; }
+  .weather-mini .w-temp { font-size: 1.2em; }
+  .weather-mini .w-icon { font-size: 1.25em; }
+}
 </style>
 </head>
 <body>
@@ -775,7 +815,7 @@ a { color: inherit; text-decoration: none; }
 <footer class="status">
   <span id="statusLeft">準備中...</span>
   <span class="status-right">
-    <span class="build-version" id="buildVersion">v2027.01.02</span>
+    <span class="build-version" id="buildVersion">v2027.01.02b</span>
     <span class="status-btn" id="nightToggleBtn" onclick="toggleNightManual()">🌙 夜間</span>
     <span id="statusRight">下次更新 --:--</span>
   </span>
