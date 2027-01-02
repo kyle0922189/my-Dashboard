@@ -112,6 +112,7 @@ a { color: inherit; text-decoration: none; }
 .card-news::before { background: #ff6b7a; }
 .card-marketnews::before { background: #f59e0b; }
 .card-calendar::before { background: #58a6ff; }
+.card-week::before { background: #58a6ff; }
 .card-reminders::before { background: #ffb347; }
 .card-music::before { background: #a78bfa; }
 .card-currency::before { background: #2ed573; }
@@ -206,12 +207,16 @@ a { color: inherit; text-decoration: none; }
 
 /* Calendar */
 .card-calendar { -webkit-flex: 1 1 280px; flex: 1 1 280px; }
+.card-week { -webkit-flex: 1 1 280px; flex: 1 1 280px; }
 .today-panel {
   background: rgba(31,111,235,0.10); border-left: 3px solid #1f6feb;
   border-radius: 0 6px 6px 0;
   padding: 7px 9px; margin-bottom: 8px;
   max-height: 120px; overflow-y: auto;
   -webkit-overflow-scrolling: touch; font-size: 0.86em;
+}
+.week-panel {
+  max-height: 330px;
 }
 .today-day-header {
   font-size: 0.82em; color: #6cb2ff; font-weight: 700;
@@ -579,6 +584,7 @@ a { color: inherit; text-decoration: none; }
   .modal-box { top: 5%; max-height: 86%; }
   .news-list, .mnews-list { max-height: 190px; }
   .today-panel { max-height: 132px; }
+  .week-panel { max-height: 300px; }
   .world-bar { font-size: 0.74em; padding: 4px 12px; }
   .world-item { margin-right: 14px; }
 }
@@ -641,12 +647,17 @@ a { color: inherit; text-decoration: none; }
     </div>
   </div>
 
-  <!-- Calendar -->
-  <div class="card card-calendar">
-    <div class="card-title"><span class="icon">📅</span>Calendar</div>
-    <div class="today-panel" id="todayPanel">
+  <!-- Upcoming 7 Days -->
+  <div class="card card-week">
+    <div class="card-title"><span class="icon">🗓️</span>未來 7 天</div>
+    <div class="today-panel week-panel" id="todayPanel">
       <div class="today-empty">載入中...</div>
     </div>
+  </div>
+
+  <!-- Monthly Calendar -->
+  <div class="card card-calendar">
+    <div class="card-title"><span class="icon">📅</span>Calendar</div>
     <div class="cal-nav">
       <button class="cal-nav-btn" onclick="calPrevMonth()">‹</button>
       <span class="cal-nav-title" id="calTitle">—</span>
@@ -1241,7 +1252,7 @@ function renderTodayPanel() {
   }
   var html = '';
   var hasAny = false;
-  for (var offset = 0; offset <= 3; offset++) {
+  for (var offset = 0; offset <= 6; offset++) {
     var dt = new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset);
     var dk = dateKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
     var hol = HK_HOLIDAYS[dk];
@@ -1277,7 +1288,7 @@ function renderTodayPanel() {
       html += '<div class="today-item"><span class="today-dot hol"></span>公眾假期</div>';
     }
   }
-  if (!hasAny) html = '<div class="today-empty">未來 3 天暫無事件或提醒</div>';
+  if (!hasAny) html = '<div class="today-empty">未來 7 天暫無事件或提醒</div>';
   var nextHol = findNextHoliday();
   if (nextHol) {
     html += '<div class="today-item" style="color:#ff9b9b;margin-top:3px;"><span class="today-dot hol"></span>下個假期：' + esc(nextHol.name) + '（' + nextHol.days + ' 日後）</div>';
@@ -2055,6 +2066,7 @@ var stockSections = [
   { title: '主要指數', marketType: 'mix', items: [
     { code: 'usNDX', name: '納指' }, { code: 'usDJI', name: '道指' },
     { code: 'hf_N225', name: '日經', yahoo: '%5EN225' },
+    { code: 'hf_KS11', name: 'KOSPI', yahoo: '%5EKS11' },
     { code: 'sh000001', name: '上證' }, { code: 'hkHSI', name: '恆指' }
   ]},
   { title: '商品與匯率', marketType: 'mix', items: [
