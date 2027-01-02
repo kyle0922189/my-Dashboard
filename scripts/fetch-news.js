@@ -32,6 +32,46 @@ function cleanSummary(raw) {
   return s;
 }
 
+async function fetchMarketNews() {
+  const url = 'https://news.futunn.com/hk/main';
+  try {
+    console.log(`Fetching Market News: ${url}`);
+    const resp = await fetch(url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Accept-Language': 'zh-HK,zh;q=0.9,en;q=0.8'
+      }
+    });
+    if (!resp.ok) {
+      console.error(`Market News HTTP ${resp.status}`);
+      return [];
+    }
+    const html = await resp.text();
+    const items = [];
+    const seen = new Set();
+    const re = /<a[^>]+href="([^"]*\/(?:post|news|article)\/[^"]*)"[^>]*>([\s\S]*?)<\/a>/gi;
+    let m;
+    while ((m = re.exec(html)) !== null) {
+      let link = m[1];
+      let title = m[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+      if (!title || title.length < 6) continue;
+      if (seen.has(title)) continue;
+      if (link.indexOf('http') !== 0) {
+        link = 'https://news.futunn.com' + (link.charAt(0) === '/' ? '' : '/') + link;
+      }
+      seen.add(title);
+      items.push({ title: title, link: link });
+      if (items.length >= 10) break;
+    }
+    console.log(`  → kept ${items.length} market news items`);
+    return items;
+  } catch (err) {
+    console.error('  → Market News failed:', err.message);
+    return [];
+  }
+}
+
 async function main() {
   const allItems = [];
   const seenTitles = new Set();
@@ -70,15 +110,23 @@ async function main() {
 
   const outDir = path.join(__dirname, '..', 'docs');
   fs.mkdirSync(outDir, { recursive: true });
-  const outPath = path.join(outDir, 'news.json');
 
-  const output = {
+  const newsPath = path.join(outDir, 'news.json');
+  const newsOutput = {
     updatedAt: new Date().toISOString(),
     items: allItems
   };
+  fs.writeFileSync(newsPath, JSON.stringify(newsOutput, null, 2));
+  console.log(`Wrote ${allItems.length} items to ${newsPath}`);
 
-  fs.writeFileSync(outPath, JSON.stringify(output, null, 2));
-  console.log(`Wrote ${allItems.length} items to ${outPath}`);
+  const marketItems = await fetchMarketNews();
+  const marketPath = path.join(outDir, 'market-news.json');
+  const marketOutput = {
+    updatedAt: new Date().toISOString(),
+    items: marketItems
+  };
+  fs.writeFileSync(marketPath, JSON.stringify(marketOutput, null, 2));
+  console.log(`Wrote ${marketItems.length} market news to ${marketPath}`);
 }
 
 main()
